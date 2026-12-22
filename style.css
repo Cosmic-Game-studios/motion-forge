@@ -96,6 +96,8 @@ video{display:block;width:100%;height:auto;cursor:pointer;object-fit:contain}
 #film:focus-visible{outline:2px solid #ffd0a1;outline-offset:6px;border-radius:12px}
 .film[data-id=akrobatik] img{transform:scale(1.05)}
 .film[data-id=akrobatik]:hover img{transform:scale(1.12)}
+.film[data-id=unreal] img{transform:none}
+@media(min-width:1021px){.film{padding-block:12px}}
 footer{padding:18px 0 26px;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:1020px){
   .screen{grid-template-columns:1fr;gap:38px}
