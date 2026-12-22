@@ -93,7 +93,7 @@ video{display:block;width:100%;height:auto;cursor:pointer;object-fit:contain}
 .study img{width:100%;height:auto;display:block;border-radius:10px}
 .skip,.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{z-index:10;clip-path:none;top:10px;left:15px;width:auto;height:auto;background:var(--surface);padding:10px 22px}
-#film:focus{outline:none}
+#film:focus-visible{outline:2px solid #ffd0a1;outline-offset:6px;border-radius:12px}
 .film[data-id=akrobatik] img{transform:scale(1.05)}
 .film[data-id=akrobatik]:hover img{transform:scale(1.12)}
 footer{padding:18px 0 26px;border-top:1px solid var(--line);font-size:14px}
@@ -140,6 +140,8 @@ footer{padding:18px 0 26px;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:700px){.study{max-width:none}.method{grid-template-columns:1fr}.method img{max-height:270px;object-fit:cover;object-position:center bottom}}
 @media(max-width:650px){
   #chapters button,.tools button,.links a,.links button{min-height:44px}
+  #seek{height:44px;top:-22px}
+  .tools{padding-top:15px}
   .tools button,.links button{width:44px}
   .tools{padding-inline:6px}
   #speed{min-height:40px}
@@ -159,4 +161,6 @@ footer{padding:18px 0 26px;border-top:1px solid var(--line);font-size:14px}
   #speed{grid-column:3/6;grid-row:2;width:95%;text-align:center}
   .tools button{width:44px}
 }
+@media(max-width:480px){#chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#chapters button{font-size:13px;text-align:left;line-height:1.26}}
+@media(max-width:354px){#chapters button{font-size:12px;padding-inline:6px;gap:4px}#chapters span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

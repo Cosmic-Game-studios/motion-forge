@@ -68,15 +68,19 @@ function sync() {
   label($('toggle'),stopped?(video.ended?'Noch einmal abspielen':'Abspielen'):'Pause',stopped?'play':'pause');
   update();
 }
+function prepare() {
+  if(!video.hasAttribute('src')) video.src=src(film,'mp4');
+}
 async function play() {
   const n=loadNumber;
+  prepare();
   try { await video.play(); }
   catch(e) { if(n===loadNumber&&e.name!=='AbortError'&&!video.error)report('Bitte noch einmal auf Abspielen drücken.'); }
 }
 function toggle(){ if(video.paused||video.ended)play();else video.pause(); }
 function seek(time) {
   const pos=Math.max(0,Math.min(time,Number.isFinite(video.duration)?video.duration:film.duration));
-  if(video.readyState<1){pending=pos;video.preload='metadata';if(video.networkState===0)video.load();}
+  if(video.readyState<1){pending=pos;video.preload='metadata';prepare();}
   else{pending=null;video.currentTime=pos;}
   draw();
 }
@@ -99,7 +103,7 @@ function select(f,autoplay=false) {
   $('error').hidden=true;
   $('message').textContent='';
   video.poster=src(f,'webp');
-  video.src=src(f,'mp4');
+  video.removeAttribute('src');
   video.setAttribute('aria-label',f.title);
   video.load();
   video.playbackRate=Number($('speed').value);
@@ -134,7 +138,7 @@ for(const f of films){
   a.className='film';
   a.dataset.id=f.id;
   a.href='?film='+f.id;
-  a.innerHTML='<span class="still"><img alt="" width="336" height="189" src="'+src(f,'webp')+'"></span><span><strong>'+f.title+'</strong><small>'+seconds(Math.round(f.duration))+'</small></span>';
+  a.innerHTML='<span class="still"><img alt="" loading="lazy" width="256" height="144" src="media/'+f.id+'-klein.webp"></span><span><strong>'+f.title+'</strong><small>'+seconds(Math.round(f.duration))+'</small></span>';
   a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();go(f);};
   $('films').append(a);
 }
