@@ -1,186 +1,224 @@
 'use strict';
-const films = [
-  {id:'akrobatik', title:'Salto, Seitstütz und Drehsprung', duration:34.033333, sound:true,
-    text:'Aero springt rückwärts, stützt sich abwechselnd auf eine Hand und zieht beim Drehsprung die Arme an. Achte auf den Moment, in dem die Füße nacheinander aufsetzen.',
-    chapters:[[0,'Rückwärtssalto'],[3.367,'Flugphase'],[9.517,'Liegestütz'],[17.984,'Seitstütz'],[24.5,'360°-Sprung'],[27.317,'Drehachse']]},
-  {id:'unreal', title:'In Unreal Engine 5.9', duration:11.7, sound:false,
-    text:'Direkt im Spielmodus aufgenommen. Links liest Aero den Scanner ab, in der Mitte wechseln Blick und Mimik, rechts folgt die zweite Hand dem vorderen Griff. Die drei Sequenzen laufen unabhängig voneinander und ohne Ton.',
-    chapters:[[0,'Spielansicht'],[1.2,'Scanner'],[2.35,'Lächeln'],[3.4,'Zweihandgriff'],[7.7,'Blickwechsel']]},
-  {id:'aktionen', title:'Antritt und Gerätegriff', duration:30.58333, sound:true,
-    text:'Nach dem Sprint federt Aero die Landung auf einem Bein ab, kniet nieder und hebt einen Scanner auf. Am Ende greifen beide Hände an verschiedene Stellen eines Spielrequisits.',
-    chapters:[[0,'Antritt'],[7.9,'Seitwärtssprung'],[14.834,'Aufheben'],[20.284,'Zugreifen'],[24.284,'Zweihandgriff']]},
-  {id:'lauf', title:'Gehen, Laufen, Sprint', duration:31, sound:true,
-    text:'Sieh im Profil, wie sich die Stützphase beim Sprint verkürzt. Die schräge Ansicht zeigt, wie Schultern und Becken gegeneinander schwingen.',
-    chapters:[[0,'Laufen'],[2.8,'Perspektivwechsel'],[5.6,'Zeitlupe'],[11.2,'Sprint'],[18.2,'Gehen']]},
-  {id:'finger', title:'Spiel der Finger', duration:37.8, sound:false,
-    text:'Der Daumen trifft nacheinander die Fingerkuppen. Dann rollen die Finger zeitlich versetzt ein und lösen sich wieder. Zwei Kamerawinkel zeigen die Bewegung ohne Ton.',
-    chapters:[[0,'Fingerspitzen'],[5,'Kontakt in Zeitlupe'],[15,'Fingerwelle'],[22.6,'Handzeichen in Zeitlupe']]},
-  {id:'mimik', title:'Blick und Mimik', duration:25.2, sound:false,
-    text:'Die Augen wechseln die Richtung, kurz darauf folgt der Kopf. Für das Lächeln und die stumme Artikulation arbeiten Mundwinkel, Brauen und Lider zusammen. Die Büste besitzt 52 Gesichtskanäle.',
-    chapters:[[0,'Zuhören'],[5.2,'Lächeln'],[10.4,'Aufhorchen'],[14.2,'Skepsis'],[18,'Mundformen']]},
-  {id:'vergleich', title:'Fuß und Griff im Vergleich', duration:61.33333, sound:true,
-    text:'Links werden fünf Posen pro Sekunde und zusätzliche Ereignisposen interpoliert. Rechts korrigiert Motion Forge die Kontakte bei 120 Abtastungen pro Sekunde. Beide Seiten zeigen dieselbe Choreografie.',
-    chapters:[[0,'Bremsen'],[14.734,'Sprung'],[24,'Knien'],[40.784,'Scanner'],[51.734,'Zweihandgriff']]}
-];
-const $ = id => document.getElementById(id);
-const video = $('video'), range = $('seek'), player = $('player');
-const canFull = document.fullscreenEnabled && player.requestFullscreen;
-const seconds = t => Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
-const src = (f,ext) => 'media/'+f.id+'.'+ext;
-const current = () => films.find(f=>f.id===new URL(location.href).searchParams.get('film')) || films[0];
-let film, timer, tick, pending = null, loadNumber = 0;
-function label(el,name,icon) {
-  el.title=name;
-  el.setAttribute('aria-label',name);
-  if(icon) el.querySelector('use').setAttribute('href','#'+icon);
+const byId=id=>document.getElementById(id);
+const selectAll=s=>[...document.querySelectorAll(s)];
+const pressed=(button,active)=>button.setAttribute('aria-pressed',String(active));
+const playIcon=(button,running,label)=>{
+  button.setAttribute('aria-label',(running?'Pause ':'Play ')+label);
+  button.title=button.getAttribute('aria-label');
+  button.querySelector('use').setAttribute('href',running?'#pause':'#play');
+};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let toast;
+function notify(text){
+  clearTimeout(toast);
+  byId('notice').textContent=text;
+  toast=setTimeout(()=>byId('notice').textContent='',3200);
 }
-function report(text) {
-  clearTimeout(timer);
-  $('message').textContent=text;
-  timer=setTimeout(()=>$('message').textContent='',5000);
+function getData(url){
+  return fetch(url).then(response=>{
+    if(!response.ok)throw Error('Missing file '+url);
+    return response.json();
+  });
 }
-function draw() {
-  const pos = pending===null ? video.currentTime : pending;
-  const total = Number.isFinite(video.duration) ? video.duration : film.duration;
-  range.max=total;
-  range.value=pos;
-  range.style.setProperty('--p',100*pos/total+'%');
-  const stamp=seconds(pos)+' / '+seconds(Math.round(total));
-  if($('time').textContent!==stamp) {
-    $('time').textContent=stamp;
-    range.setAttribute('aria-valuetext',stamp);
+byId('navButton').onclick=function(){
+  this.setAttribute('aria-expanded',String(this.getAttribute('aria-expanded')!=='true'));
+};
+byId('navigation').onclick=()=>byId('navButton').setAttribute('aria-expanded','false');
+window.addEventListener('keydown',e=>{if(e.key==='Escape')byId('navButton').setAttribute('aria-expanded','false')});
+function setUpHero(){
+  const video=byId('sprint'),canvas=byId('trace'),brush=canvas.getContext('2d');
+  const toggle=byId('motion'),traces=byId('traces');
+  let automatic=!reduced.matches,shown=false,traceData=null,trail=true,scheduled=false,frame=0;
+  video.muted=true;
+  function draw(t){
+    if(!traceData)return;
+    const i=Math.round(t*60)%traceData.length;
+    brush.clearRect(0,0,1440,1080);
+    if(!trail)return;
+    ['#6be6d0','#ff8758'].forEach((color,index)=>{
+      const points=traceData[i][index];
+      brush.lineCap='round';
+      for(let j=2;j<points.length;j+=2){
+        const pct=j/(points.length-2);
+        brush.globalAlpha=pct*pct*.95;
+        brush.strokeStyle=color;brush.lineWidth=2.2+2.5*pct;
+        brush.beginPath();brush.moveTo(points[j-2],points[j-1]);brush.lineTo(points[j],points[j+1]);brush.stroke();
+      }
+      const x=points[points.length-2],y=points[points.length-1];
+      brush.globalAlpha=1;
+      brush.strokeStyle=color;
+      brush.lineWidth=3.5;
+      brush.fillStyle='#0a161c88';
+      brush.beginPath();brush.arc(x,y,10,0,Math.PI*2);brush.fill();brush.stroke();
+      brush.fillStyle='white';brush.beginPath();brush.arc(x,y,3.8,0,Math.PI*2);brush.fill();
+    });
   }
-  let active=0;
-  for(let i=1;i<film.chapters.length;i++) if(pos+.001>=film.chapters[i][0]) active=i;
-  const buttons=$('chapters').children;
-  for(let i=0;i<buttons.length;i++) {
-    if((i===active)!==buttons[i].hasAttribute('aria-current')){
-      if(i===active)buttons[i].setAttribute('aria-current','true');
-      else buttons[i].removeAttribute('aria-current');
+  function next(){
+    if(scheduled||video.paused||!shown||!trail)return;
+    scheduled=true;
+    const callback=(_,m)=>{scheduled=false;frame=m?m.mediaTime:video.currentTime;draw(frame);next()};
+    if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(callback);
+    else requestAnimationFrame(callback);
+  }
+  function sync(){
+    if(automatic&&shown&&!document.hidden)video.play().catch(()=>playIcon(toggle,false,'sprint'));
+    else video.pause();
+  }
+  toggle.onclick=()=>{automatic=video.paused;sync()};
+  traces.onclick=()=>{trail=!trail;pressed(traces,trail);draw(frame);next()};
+  video.onplay=()=>{playIcon(toggle,true,'sprint');next()};
+  video.onpause=()=>playIcon(toggle,false,'sprint');
+  video.onerror=()=>{toggle.hidden=true;traces.hidden=true;canvas.hidden=true};
+  if(location.protocol!=='file:')getData('media/projection.json').then(data=>{traceData=data;draw(frame);next()}).catch(()=>traces.hidden=true);
+  else traces.hidden=true;
+  new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;sync();next()},{threshold:.03}).observe(video);
+  reduced.addEventListener('change',()=>{automatic=!reduced.matches;sync()});
+  document.addEventListener('visibilitychange',sync);
+}
+setUpHero();
+
+const takes={
+  AN_ThreeSteps:{
+    brief:'Have Aero climb three 16 cm steps and settle on the landing. Keep each planted foot fixed. Deliver a 120 Hz root-motion GLB, a preview and a contact report.',
+    help:'The first foot lands on the lower tread at frame 160. Try a side view to inspect the space between the swinging toe and the next step.',
+    layer:'This is the base take. The solver coordinates the opposite arm with each step and balances the chest over the support leg. The same lower body drives all three takes.',
+    cues:[[0,'Start'],[160,'First step'],[316,'Top step'],[503,'Settle']],recipe:''
+  },
+  AN_Summit:{
+    brief:byId('brief').textContent,help:byId('help').textContent,layer:byId('layerText').textContent,
+    cues:[[0,'Start'],[236,'Look left'],[429,'Open palm'],[503,'Settle']],recipe:'summit'
+  },
+  AN_StairsCell:{
+    brief:'Have Aero carry a power cell up three 16 cm steps. Keep both hands on the angled grips and look down to check the second step. Deliver a 120 Hz root-motion GLB with prop transforms, a preview and a contact report.',
+    help:'Both hands follow separate handles on the same rigid object. Turn the camera to see the thumbs curl around the grips.',
+    layer:'The wrist targets come from the two handles. The solver bends each finger around its handle and keeps both palms attached as the object moves. The rigid prop travels in the JSON file.',
+    cues:[[0,'Both grips'],[237,'Second step'],[316,'Landing'],[503,'Settle']],recipe:'interaction_stairs'
+  }
+};
+let pauseStudio=()=>{};
+function setupScene(){
+  const frame=byId('studio'),slider=byId('slider'),play=byId('stagePlay');
+  let rig=null,last=null,raf=0,intersects=false,active='AN_Summit';
+  const actions=selectAll('.viewer button,.viewer select,.viewer input,[data-take]');
+  const names={orbit:'Orbit',side:'Side',front:'Front',back:'Back'};
+  const enable=v=>{for(const element of actions)element.disabled=!v};
+  function help(text){byId('viewerInfo').hidden=!text;byId('viewerInfo').textContent=text}
+  function update(){
+    raf=0;
+    if(!rig)return;
+    const s=rig.status();
+    if(!last||last.frame!==s.frame||last.name!==s.name){
+      byId('frame').value=s.frame+' / '+s.last;
+      slider.value=s.frame;slider.max=s.last;
+      slider.setAttribute('aria-valuetext','Frame '+s.frame+' of '+s.last);
+    }
+    if(!last||last.playing!==s.playing)playIcon(play,s.playing,'scene');
+    if(!last||last.view!==s.view)byId('view').querySelector('span').textContent=names[s.view];
+    if(!last||last.trails!==s.trails)pressed(byId('track'),s.trails);
+    if(!last||last.bones!==s.bones)pressed(byId('bones'),s.bones);
+    if(!last||last.speed!==s.speed)byId('rate').value=String(s.speed);
+    if(s.name!==active&&takes[s.name])direct(s.name);
+    last=s;
+    if(intersects&&!document.hidden)raf=requestAnimationFrame(update);
+  }
+  function refresh(){if(raf)cancelAnimationFrame(raf);update()}
+  function jump(n){if(rig){rig.seek(Number(n));refresh()}}
+  function direct(name){
+    active=name;
+    const chosen=takes[name];
+    for(const button of selectAll('[data-take]'))pressed(button,button.dataset.take===name);
+    byId('brief').textContent=chosen.brief;
+    byId('help').textContent=chosen.help;
+    byId('layerText').textContent=chosen.layer;
+    const file=chosen.recipe?' --layers motion-forge/assets/examples/'+chosen.recipe+'.json':'';
+    byId('command').textContent='python -B motion-forge/scripts/pipeline.py --out work/'+name.slice(3).toLowerCase()+' --paths motion-forge/assets/examples/paths_stairs.json'+file+' --only '+name+' --fps 120';
+    const cues=byId('cues');cues.replaceChildren();
+    for(const [n,title] of chosen.cues){
+      const b=document.createElement('button');b.textContent=title;b.title='Frame '+n;b.onclick=()=>jump(n);b.disabled=!rig;cues.appendChild(b);
     }
   }
-}
-function update() {
-  draw();
-  if(!video.paused&&!video.ended)tick=requestAnimationFrame(update);
-}
-function sync() {
-  cancelAnimationFrame(tick);
-  const stopped=video.paused||video.ended;
-  $('start').hidden=!stopped||!!video.error||(!video.ended&&video.currentTime>0);
-  label($('toggle'),stopped?(video.ended?'Noch einmal abspielen':'Abspielen'):'Pause',stopped?'play':'pause');
-  update();
-}
-function prepare() {
-  if(!video.hasAttribute('src')) video.src=src(film,'mp4');
-}
-async function play() {
-  const n=loadNumber;
-  prepare();
-  try { await video.play(); }
-  catch(e) { if(n===loadNumber&&e.name!=='AbortError'&&!video.error)report('Bitte noch einmal auf Abspielen drücken.'); }
-}
-function toggle(){ if(video.paused||video.ended)play();else video.pause(); }
-function seek(time) {
-  const pos=Math.max(0,Math.min(time,Number.isFinite(video.duration)?video.duration:film.duration));
-  if(video.readyState<1){pending=pos;video.preload='metadata';prepare();}
-  else{pending=null;video.currentTime=pos;}
-  draw();
-}
-function frame(d) {
-  video.pause();
-  const t = pending===null ? video.currentTime : pending;
-  seek((Math.floor(t*60+.002)+d+.001)/60);
-}
-function audio() {
-  $('sound').disabled=!film.sound;
-  label($('sound'),!film.sound?'Film ohne Ton':video.muted?'Ton an':'Ton aus',video.muted||!film.sound?'quiet':'loud');
-}
-function select(f,autoplay=false) {
-  if(f===film){ if(autoplay)play();return; }
-  film=f;
-  loadNumber++;
-  pending=null;
-  video.pause();
-  video.preload='none';
-  $('error').hidden=true;
-  $('message').textContent='';
-  video.poster=src(f,'webp');
-  video.removeAttribute('src');
-  video.setAttribute('aria-label',f.title);
-  video.load();
-  video.playbackRate=Number($('speed').value);
-  $('title').textContent=f.title;
-  $('description').textContent=f.text;
-  $('open').href=src(f,'mp4');
-  $('open').download='Motion-Forge-'+f.id+'.mp4';
-  document.title=f.title+' · Motion Forge';
-  for(const a of $('films').children){
-    if(a.dataset.id===f.id)a.setAttribute('aria-current','true');
-    else a.removeAttribute('aria-current');
+  function setup(){
+    let timer=setInterval(()=>{
+      try{rig=frame.contentWindow.motionForge}catch{rig=null}
+      if(!rig)return;
+      clearInterval(timer);clearTimeout(timeout);
+      frame.classList.add('ready');enable(true);direct(active);
+      const status=rig.status();
+      if(!status.mesh){byId('bones').disabled=true;help('Joint view · enable WebGL 2 for the mesh.')}
+      else help('');
+      const meta=JSON.parse(frame.contentDocument.getElementById('data').textContent);
+      const clip=meta.clips.find(c=>c.name===active);
+      byId('slip').textContent=clip.metrics.slip_mm.toFixed(4)+' mm';
+      for(const side of ['left','right']){
+        const lane=byId(side);
+        lane.replaceChildren();
+        for(const [a,b] of clip.contacts[side]){
+          const block=document.createElement('i');
+          block.style.left=(100*a/clip.duration)+'%';
+          block.style.width=(100*(b-a)/clip.duration)+'%';
+          lane.appendChild(block);
+        }
+      }
+      refresh();
+    },75);
+    const timeout=setTimeout(()=>{
+      if(rig)return;
+      clearInterval(timer);fallback();
+    },30000);
+    frame.src=frame.dataset.src;
   }
-  $('chapters').replaceChildren(...f.chapters.map(([t,name])=>{
-    const button=document.createElement('button'), stamp=document.createElement('span');
-    button.type='button';
-    stamp.textContent=seconds(t);
-    button.append(stamp,document.createTextNode(name));
-    button.onclick=()=>{seek(t);play();};
-    return button;
-  }));
-  sync();audio();
-  if(autoplay)play();
+  function fallback(){
+    help('Preview unavailable. Watch the three takes in the film library.');
+    byId('viewerInfo').onclick=()=>byId('films').scrollIntoView();
+    frame.hidden=true;enable(false);
+    for(const b of selectAll('[data-take]'))b.disabled=false;
+  }
+  pauseStudio=()=>{if(rig&&rig.status().playing)rig.play(false)};
+  play.onclick=()=>{if(rig){rig.play(!rig.status().playing);refresh()}};
+  byId('view').onclick=()=>{const order=Object.keys(names);rig.view(order[(order.indexOf(rig.status().view)+1)%order.length]);refresh()};
+  byId('bones').onclick=()=>{rig.overlay('bones',!rig.status().bones);refresh()};
+  byId('track').onclick=()=>{rig.overlay('trails',!rig.status().trails);refresh()};
+  byId('rate').onchange=e=>{rig.speed(Number(e.target.value));refresh()};
+  byId('back').onclick=()=>jump(rig.status().frame-1);
+  byId('forward').onclick=()=>jump(rig.status().frame+1);
+  slider.oninput=()=>jump(slider.value);
+  for(const button of selectAll('[data-take]')){
+    button.onclick=()=>{
+      const name=button.dataset.take;
+      if(rig)rig.select(name);
+      direct(name);refresh();
+    };
+  }
+  direct(active);enable(false);
+  let init=false;
+  new IntersectionObserver(([e])=>{
+    if(!e.isIntersecting||init)return;
+    init=true;
+    if(location.protocol==='file:')fallback();
+    else setup();
+  },{rootMargin:'500px'}).observe(frame);
+  new IntersectionObserver(([e])=>{
+    intersects=e.isIntersecting;
+    if(!intersects)pauseStudio();
+    refresh();
+  }).observe(frame);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseStudio();refresh()});
 }
-function go(f) {
-  if(location.protocol!=='file:'&&current()!==f)history.pushState(null,'','?film='+f.id);
-  select(f,true);
-  const rect=player.getBoundingClientRect();
-  if(rect.top<0||rect.bottom>window.innerHeight) $('film').scrollIntoView({block:'start'});
-}
-for(const f of films){
-  const a=document.createElement('a');
-  a.className='film';
-  a.dataset.id=f.id;
-  a.href='?film='+f.id;
-  a.innerHTML='<span class="still"><img alt="" loading="lazy" width="256" height="144" src="media/'+f.id+'-klein.webp"></span><span><strong>'+f.title+'</strong><small>'+seconds(Math.round(f.duration))+'</small></span>';
-  a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();go(f);};
-  $('films').append(a);
-}
-$('contrast').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go(films.find(f=>f.id==='vergleich'));};
-window.addEventListener('popstate',()=>select(current()));
-$('start').onclick=$('toggle').onclick=video.onclick=toggle;
-$('sound').onclick=()=>{video.muted=!video.muted;};
-$('speed').onchange=()=>{video.defaultPlaybackRate=video.playbackRate=Number($('speed').value);};
-$('prev').onclick=()=>frame(-1);
-$('next').onclick=()=>frame(1);
-$('copy').hidden=location.protocol==='file:';
-$('copy').onclick=async()=>{
-  const url=new URL('?film='+film.id,location.href).href;
-  try{await navigator.clipboard.writeText(url);report('Filmlink kopiert.');}catch{report(url);}
-};
-$('fullscreen').hidden=!(canFull||video.webkitEnterFullscreen);
-$('fullscreen').onclick=async()=>{
+setupScene();
+
+for(const b of selectAll('[data-copy]'))b.onclick=async()=>{
+  const text=b.dataset.copy==='brief'?'$motion-forge '+byId('brief').textContent
+    :b.dataset.copy==='film'?new URL('?film='+byId('movie').dataset.id+'#films',location.href).href
+    :byId('command').textContent;
   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else if(canFull)await player.requestFullscreen();
-    else video.webkitEnterFullscreen();
-  }catch{report('Vollbild ist hier nicht verfügbar.');}
+    await navigator.clipboard.writeText(text);
+    notify(b.dataset.copy==='film'?'Film link copied.':'Copied to clipboard.');
+  }catch{
+    const area=document.createElement('textarea');area.value=text;
+    area.setAttribute('aria-label','Copy this text');
+    document.body.appendChild(area);area.select();
+    const ok=document.execCommand('copy');area.remove();b.focus();
+    if(ok)notify('Copied to clipboard.');
+    else window.prompt('Copy this text',text);
+  }
 };
-document.addEventListener('fullscreenchange',()=>label($('fullscreen'),document.fullscreenElement?'Vollbild beenden':'Vollbild'));
-range.oninput=()=>seek(Number(range.value));
-video.onloadedmetadata=()=>{
-  if(pending!==null)seek(pending);
-  video.playbackRate=Number($('speed').value);
-  draw();
-};
-video.onplay=video.onpause=video.onended=video.onseeked=sync;
-video.onvolumechange=audio;
-video.onerror=()=>{$('error').hidden=false;$('start').hidden=true;};
-document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea'))return;
-  if(e.key===','||e.key==='.'){e.preventDefault();frame(e.key===','?-1:1);}
-  if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();toggle();}
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(video.currentTime+(e.key==='ArrowRight'?5:-5));}
-});
-select(current());
-video.controls=false;
-player.querySelector('.controls').hidden=false;

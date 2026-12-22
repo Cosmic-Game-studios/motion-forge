@@ -1,111 +1,211 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Motion Forge – Spielanimationen in Zeitlupe | Cosmic Game Studios</title>
-  <meta name="description" content="Prozedurale 3D-Animation für Unreal Engine 5.9. Verfolge Fußkontakte, Fingerbewegungen und Mimik in Echtzeit, in Zeitlupe und Bild für Bild.">
-  <meta name="theme-color" content="#101416">
+  <title>Motion Forge 1.1 • Character animation for Codex and Unreal Engine</title>
+  <meta name="description" content="Direct a character in plain language. Inspect foot plants, hand contacts and gait curves, then take the editable animation into Blender or Unreal Engine.">
   <link rel="canonical" href="https://cosmic-game-studios.github.io/motion-forge/">
-  <meta property="og:title" content="Motion Forge · Spielanimation ohne Motion Capture">
-  <meta property="og:description" content="Die Videogalerie von Cosmic Game Studios. Betrachte Lauf, Hände und Mimik in bis zu vierfacher Zeitlupe.">
-  <meta property="og:type" content="website">
   <meta property="og:url" content="https://cosmic-game-studios.github.io/motion-forge/">
-  <meta property="og:image" content="https://cosmic-game-studios.github.io/motion-forge/media/akrobatik.webp">
-  <meta property="og:image:alt" content="Aero dreht sich im Rückwärtssalto über dem Studioboden.">
+  <meta property="og:title" content="Motion Forge • From prompt to playable motion">
+  <meta property="og:description" content="Explore a three-step climb in 3D, compare two generations against measured gait and get the complete tool and Codex skill.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cosmic-game-studios.github.io/motion-forge/media/cover.jpg">
+  <meta property="og:image:alt" content="Aero running across a dark studio floor, in the Motion Forge studio.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 32'%3E%3Cpath fill='%23ff7652' d='M10 3H18L9 29H1ZM21 3H29L20 29H12ZM32 3H40L31 29H23Z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="player.js?v=3" defer></script>
-</head>
+  <meta name="theme-color" content="#0c1217">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 32'%3E%3Cpath fill='%23ff784f' d='M10 3H18L9 29H1ZM21 3H29L20 29H12ZM32 3H40L31 29H23Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=110">
+  <link rel="preload" as="image" href="media/sprint.webp">
+  <script defer src="player.js?v=110"></script>
+  <script defer src="gallery.js?v=110"></script></head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.8a1 1 0 0 1 1.5-.85l13 8.2a1 1 0 0 1 0 1.7l-13 8.2A1 1 0 0 1 6 20.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="mark" viewBox="0 0 42 32"><path fill="currentColor" stroke="none" d="M10 3H18L9 29H1ZM21 3H29L20 29H12ZM32 3H40L31 29H23Z"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M5 19 18 6M7 6h11v11"/></symbol>
+    <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="step" viewBox="0 0 24 24"><path d="M4.5 5.5v13L15 12zM19 5v14"/></symbol>
-    <symbol id="loud" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></symbol>
-    <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m0-5-5 5"/></symbol>
-    <symbol id="full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
-    <symbol id="away" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
-    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-    <symbol id="chain" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.6 1.6M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.6-1.6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24"><path d="M17 7C10 2 2 8 2 12c0 3 4 6 10 6s10-3 10-6c0-1-.4-2-1.6-3M12 13l-4 5 4 4"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="paths" viewBox="0 0 24 24"><path d="M2 16q5-17 10-4t10-4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></symbol>
   </svg>
-  <a class="skip" href="#film">Zum Film</a>
-  <header>
+  <a class="skip" href="#process">Skip to the example</a>
+  <header id="top">
     <div class="wrap bar">
-      <a class="brand" href="./" aria-label="Motion Forge – Start">
-        <svg aria-hidden="true" viewBox="0 0 42 32"><path fill="currentColor" stroke="none" d="M10 3H18L9 29H1ZM21 3H29L20 29H12ZM32 3H40L31 29H23Z"/></svg>Motion Forge
-      </a>
-      <nav aria-label="Hauptnavigation">
-        <a href="#verfahren">Verfahren</a>
-        <a href="https://github.com/Cosmic-Game-studios/motion-forge#readme">GitHub <svg aria-hidden="true"><use href="#away"/></svg></a>
+      <a class="brand" href="#top"><svg><use href="#mark"/></svg>Motion Forge</a>
+      <button id="navButton" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+      <nav id="navigation" aria-label="Main">
+        <a href="#process">How it works</a><a href="#results">Gait study</a><a href="#films">Films</a><a href="#start">Get started</a>
+        <a class="source" href="https://github.com/Cosmic-Game-studios/motion-forge">GitHub <svg><use href="#go"/></svg></a>
       </nav>
     </div>
   </header>
-  <main class="wrap">
-    <article aria-labelledby="heading">
-    <div class="intro">
-      <div class="eyebrow">Cosmic Game Studios <span></span> Unreal Engine 5.9</div>
-      <h1 id="heading">Spielanimation ohne Motion Capture</h1>
-      <p>Vom Rückwärtssalto bis zum Fingerspiel. Sieben Filme in Echtzeit, in Zeitlupe und Bild für Bild.</p>
-    </div>
-    <div class="screen">
-      <div id="film" role="region" aria-label="Film abspielen" tabindex="-1">
-        <div id="player">
-          <div class="picture">
-            <video id="video" playsinline controls preload="none" width="1920" height="1080" poster="media/akrobatik.webp" src="media/akrobatik.mp4" aria-label="Salto, Seitstütz und Drehsprung" aria-describedby="description"></video>
-            <button type="button" class="large" id="start" aria-label="Film abspielen" title="Film abspielen" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
-            <p id="error" hidden>Der Film konnte nicht geladen werden. Öffne die MP4-Datei über den Link unter dem Player.</p>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap heroInner">
+        <div class="copy">
+          <div class="eyebrow"><i></i> Motion Forge &nbsp;/&nbsp; Release 1.1</div>
+          <h1 id="headline">From prompt<br>to playable<br><em>motion.</em></h1>
+          <p>Direct a character with Codex. Motion Forge turns your brief into editable 3D animation and checks the exported motion for slipping feet, missed grips and broken contacts.</p>
+          <div class="actions">
+            <a class="button hot" href="https://github.com/Cosmic-Game-studios/motion-forge/releases/download/v1.1.0/Motion-Forge-Skill.zip"><svg><use href="#download"/></svg> Tool + skill</a>
+            <a class="button ghost" href="#process">Try the 3D scene <svg><use href="#arr"/></svg></a>
           </div>
-          <div class="controls" hidden>
-            <label for="seek" class="sr">Abspielposition</label>
-            <input id="seek" aria-label="Abspielposition" type="range" min="0" max="34.03" value="0" step="any">
-            <div class="tools">
-              <button id="toggle" type="button" title="Abspielen" aria-label="Abspielen"><svg aria-hidden="true"><use href="#play"/></svg></button>
-              <button id="sound" type="button" title="Ton aus" aria-label="Ton aus"><svg aria-hidden="true"><use href="#loud"/></svg></button>
-              <output id="time" for="seek" aria-live="off">0:00 / 0:34</output>
-              <div class="frames">
-                <button id="prev" type="button" title="Ein Bild zurück (,)" aria-label="Ein Bild zurück"><svg aria-hidden="true"><use href="#step"/></svg></button>
-                <button id="next" type="button" title="Ein Bild weiter (.)" aria-label="Ein Bild weiter"><svg aria-hidden="true"><use href="#step"/></svg></button>
+        </div>
+        <div class="heroDemo" aria-label="Aero sprinting at 4.5 metres per second, shown at half speed">
+          <div class="heroArt">
+            <video id="sprint" muted playsinline loop preload="none" poster="media/sprint.webp" width="1440" height="1080" aria-hidden="true"><source src="media/sprint.mp4" type="video/mp4"></video>
+            <canvas id="trace" width="1440" height="1080" aria-hidden="true"></canvas>
+          </div>
+          <div class="heroTools">
+            <button type="button" class="round" id="motion" title="Play sprint" aria-label="Play sprint"><svg><use href="#play"/></svg></button>
+            <span>AERO <b>/</b> 4.50 M/S <b>/</b> 0.5×</span>
+            <button type="button" id="traces" aria-pressed="true" title="Show projected ankle paths"><svg><use href="#paths"/></svg>Trails</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chalk" id="process">
+      <div class="wrap room">
+        <div class="eyebrow"><i></i> 01 &nbsp;/&nbsp; Interactive example</div>
+        <h2>One climb. Three performances.</h2>
+        <p class="lead">Change the upper body while the same six foot placements drive the climb. Drag the character to turn the camera. Scrub to a planted foot, then switch takes.</p>
+        <div class="lab">
+          <div class="viewer">
+            <div class="window">
+              <img src="media/summit.webp" loading="lazy" alt="Aero stepping onto a landing and lifting the right hand" width="1280" height="840">
+              <iframe id="studio" title="Interactive 3D studio. Drag to orbit and use the controls below to step through the climb." data-src="examples/Studio.html?api=1&amp;clean=1&amp;clip=AN_Summit&amp;time=3.575&amp;trails=1" allowfullscreen></iframe>
+              <div class="cam"><button id="view" aria-label="Change the viewing angle"><svg><use href="#orbit"/></svg><span>Orbit</span></button><button id="bones" aria-pressed="false">Skeleton</button><button id="track" aria-pressed="true">Foot paths</button></div>
+              <p id="viewerInfo" role="status">Preparing the scene…</p>
+            </div>
+            <div class="timeline">
+              <div class="strip">
+                <button id="stagePlay" class="round" aria-label="Play scene"><svg><use href="#play"/></svg></button>
+                <button id="back" class="back" aria-label="Previous animation frame"><svg><use href="#step"/></svg></button>
+                <button id="forward" aria-label="Next animation frame"><svg><use href="#step"/></svg></button>
+                <output id="frame" for="slider">429 / 575</output>
+                <select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
               </div>
-              <label for="speed" class="sr">Tempo</label>
-              <select id="speed" title="Tempo" aria-label="Wiedergabegeschwindigkeit">
-                <option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option>
-              </select>
-              <button id="fullscreen" type="button" title="Vollbild" aria-label="Vollbild"><svg aria-hidden="true"><use href="#full"/></svg></button>
+              <div class="lanes">
+                <label for="slider">Foot contact</label>
+                <div id="lanes">
+                  <div class="lane" id="left"></div><div class="lane" id="right"></div>
+                  <input aria-label="Go to animation frame" type="range" min="0" max="575" value="429" id="slider">
+                </div>
+              </div>
+              <small class="laneNames"><i></i>Left foot<i></i>Right foot<span id="mode">120 Hz</span></small>
             </div>
           </div>
-        </div>
-        <div class="caption">
-          <h2 id="title" aria-live="polite">Salto, Seitstütz und Drehsprung</h2>
-          <div class="links">
-            <button id="copy" type="button" title="Link zum Film kopieren" aria-label="Link zum Film kopieren" hidden><svg aria-hidden="true"><use href="#chain"/></svg></button>
-            <a id="open" download href="media/akrobatik.mp4" title="Video herunterladen"><svg aria-hidden="true"><use href="#download"/></svg> MP4</a>
+          <div class="direct">
+            <h3>Give Codex a direction</h3>
+            <div class="pills" role="group" aria-label="Choose take">
+              <button data-take="AN_ThreeSteps" aria-pressed="false">Climb</button>
+              <button data-take="AN_Summit" aria-pressed="true">Stop signal</button>
+              <button data-take="AN_StairsCell" aria-pressed="false">Carry</button>
+            </div>
+            <div class="brief">
+              <div><span class="code">$motion-forge</span><button data-copy="brief" aria-label="Copy prompt"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+              <p id="brief">Have Aero climb three 16 cm steps, glance left on the second step, raise the right hand in a stop signal, then settle on the landing. Keep each planted foot fixed. Deliver a 120 Hz root-motion GLB, a preview and a contact report.</p>
+            </div>
+            <p id="help">Watch the head turn before the palm opens. The gaze and right arm move independently of the planted feet.</p>
+            <div class="cues" id="cues" role="group" aria-label="Jump to an event"></div>
+            <a class="textLink" href="https://github.com/Cosmic-Game-studios/motion-forge/releases/download/v1.1.0/Motion-Forge-Summit.zip">Download all three takes <svg><use href="#download"/></svg></a>
           </div>
         </div>
-        <p id="description">Aero springt rückwärts, stützt sich abwechselnd auf eine Hand und zieht beim Drehsprung die Arme an.</p>
-        <p id="message" role="status"></p>
-        <div id="chapters" role="group" aria-label="Kapitel auswählen"></div>
+        <div class="flow">
+          <article><span>01</span><h3>Read the brief</h3><p>Codex identifies the rig, timing, contacts and deliverables. It writes explicit instructions in JSON, so the next revision can change one detail at a time.</p></article>
+          <article><span>02</span><h3>Plan the steps</h3><p>Three raised surfaces and six foot placements define the route. The solver places heel and toe contacts, shifts the pelvis and bends the knees to reach them.</p></article>
+          <article><span>03</span><h3>Layer the acting</h3><p id="layerText">The head turns toward a target. A wrist target, elbow guide and staggered finger shapes build the signal. The solver checks that the original leg movement stays intact.</p></article>
+          <article><span>04</span><h3>Read the result back</h3><p>The tool reloads the GLB and measures drift between keys. For this climb the planted markers moved at most <strong id="slip">0.0375 mm</strong>. A separate shoe check tests the deformed soles.</p></article>
+        </div>
+        <div class="scope"><h3>What does the skill add?</h3><div><p>“Keep the heel planted” describes an intention. It gives you no measurement. The skill tells Codex how to turn that intention into a target, run the solver and inspect the exported frames. If the sole clips a step, Codex can change the foot path and repeat the same test.</p><p>You still direct the performance. A low error can tell you where a foot landed. It cannot tell you whether the character looks afraid, tired or in a hurry.</p></div></div>
       </div>
-      <div role="navigation" aria-label="Filmauswahl">
-        <div class="listhead"><h2>Filme</h2><span>1080p · 60 fps</span></div>
-        <div id="films"></div>
-        <noscript><p>Weitere Filme und Direktlinks findest du in der <a href="https://github.com/Cosmic-Game-studios/motion-forge#readme">README auf GitHub</a>.</p></noscript>
+    </section>
+    <section id="results" class="ink">
+      <div class="wrap room">
+        <div class="eyebrow"><i></i> 02 &nbsp;/&nbsp; Gait study</div>
+        <h2>How close is the motion?</h2>
+        <p class="lead">We compared two builds on the same rig at six treadmill speeds. The reference comes from separate groups of people whose measurements were set aside during development.</p>
+        <div class="scores">
+          <div><strong>12.10° <b>→</b> <em>4.63°</em></strong><span>Mean error across 18 comparisons</span></div>
+          <div><strong>16 <b>/</b> 18</strong><span>Joint and speed pairs improved</span></div>
+          <div><strong>2</strong><span>Hip errors increased during walking</span></div>
+        </div>
+        <div class="study">
+          <div class="chartHead">
+            <div class="field"><label for="velocity">Speed</label><select id="velocity"><option value="W110">Walk · 1.10 m/s</option><option value="W135">Walk · 1.35 m/s</option><option value="W160">Walk · 1.60 m/s</option><option value="R250">Run · 2.50 m/s</option><option value="R350" selected>Run · 3.50 m/s</option><option value="R450">Run · 4.50 m/s</option></select></div>
+            <div class="pills" role="group" aria-label="Select joint">
+              <button data-joint="0" aria-pressed="false">Hip</button>
+              <button data-joint="1" aria-pressed="true">Knee</button>
+              <button data-joint="2" aria-pressed="false">Ankle</button>
+            </div>
+          </div>
+          <div class="legend"><span>Previous build</span><span>Motion Forge 1.1</span><span>Human median</span><span>10–90% range</span></div>
+          <div id="plot" role="img" aria-label="Joint angle over a stride, in degrees"><svg id="curves" aria-hidden="true"></svg></div>
+          <div class="chartLabel">Stride from foot contact to the next contact of the same foot</div>
+          <div class="scoreDetail" aria-live="polite"><strong id="reading">Knee error &nbsp; 13.96° → 6.07°</strong><span id="sample">13 held-out runners</span></div>
+        </div>
+        <div class="notes">
+          <p>Each value is the root mean square error of the mean joint angle against the human median. Lower is closer. Switch to the hip at <button class="inline" data-test="W135">1.35 m/s</button> or <button class="inline" data-test="W160">1.60 m/s</button> to inspect both regressions.</p>
+          <p>These curves measure side-view leg motion. They do not establish whole-body motion capture equivalence or superiority over other AI systems. References from Fukuchi and colleagues cover <a href="https://doi.org/10.6084/m9.figshare.5722711.v6">walking</a> and <a href="https://doi.org/10.6084/m9.figshare.4543435.v5">running</a>.</p>
+        </div>
+        <div class="actions">
+          <a class="button hot" href="?film=gait#films" data-film-link="gait"><svg><use href="#play"/></svg>Watch the comparison</a>
+          <a class="textLink" href="https://github.com/Cosmic-Game-studios/motion-forge/tree/main/benchmarks">Method and results <svg><use href="#go"/></svg></a>
+        </div>
       </div>
-    </div>
-    </article>
-    <section class="method" id="verfahren">
-      <div class="study">
-        <img src="media/abrollen.webp" loading="lazy" width="720" height="450" alt="Beim Abrollen löst sich die hintere Ferse, die vordere Sohle trägt das Gewicht.">
+    </section>
+    <section id="films" class="ink">
+      <div class="wrap room">
+        <div class="eyebrow"><i></i> 03 &nbsp;/&nbsp; Film library</div>
+        <h2>Look closer.</h2>
+        <p class="lead">Pause on a landing, follow a fingertip or compare two takes. Each film comes from the rig or the editor. The original studies include German captions.</p>
+        <div class="cinema">
+          <div class="show">
+            <div class="screen" id="movieScreen">
+              <video id="movie" controls playsinline preload="none" poster="media/gait.webp" width="1920" height="1080" aria-labelledby="movieTitle"><source src="media/gait.mp4" type="video/mp4"></video>
+            </div>
+            <div class="filmTools">
+              <button class="back" id="prev" aria-label="Previous video frame" title="Previous frame (,)"><svg><use href="#step"/></svg></button>
+              <button id="next" aria-label="Next video frame" title="Next frame (.)"><svg><use href="#step"/></svg></button>
+              <select id="speed" aria-label="Video speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+              <a id="downloadFilm" download href="media/gait.mp4"><svg><use href="#download"/></svg>MP4</a>
+              <button data-copy="film"><svg><use href="#copy"/></svg><span>Link</span></button>
+            </div>
+            <h3 id="movieTitle" aria-live="polite">Six speeds, two builds</h3>
+            <p id="description">Compare both builds with measured leg angles. The clip plays at half speed.</p>
+            <div id="chapters" role="group" aria-label="Jump to chapter"></div>
+          </div>
+          <nav id="playlist" aria-label="Select a film"></nav>
+        </div>
       </div>
-      <div>
-        <h2>Wie entsteht ein Schritt?</h2>
-        <p>Eine <em>feststehende Ferse</em> und ein beweglicher Vorfuß geben den Takt vor. Beim Abrollen wandert der Kontakt zum Ballen und weiter zur Fußspitze. Die Hüfte verlagert das Gewicht, der Gegenarm schwingt mit.</p>
-        <p>Motion Forge berechnet die Bewegungen aus Posen, Gelenkwinkeln und Kontaktpunkten. Die Körperstudien zeigen die Testfigur Aero mit 53 Knochen. Für die Mimik kommt eine eigene Büste mit 52 Gesichtskanälen zum Einsatz.</p>
-        <a href="?film=vergleich" id="contrast"><svg aria-hidden="true"><use href="#play"/></svg> Vergleich abspielen</a>
+    </section>
+    <section id="start" class="chalk">
+      <div class="wrap room">
+        <div class="eyebrow"><i></i> 04 &nbsp;/&nbsp; Get started</div>
+        <h2>Run it locally.</h2>
+        <div class="setup">
+          <div><h3>With Codex</h3>
+            <p>Download the complete package. Unzip the <code>motion-forge</code> folder into your project's <code>.agents/skills/</code> directory. Open a new Codex session there and paste the prompt from the scene above.</p>
+            <a class="button hot" href="https://github.com/Cosmic-Game-studios/motion-forge/releases/download/v1.1.0/Motion-Forge-Skill.zip"><svg><use href="#download"/></svg>Download the skill + tool</a>
+          </div>
+          <div><h3>From a terminal</h3><p>From the repository root, use Python 3.10+ and an empty output folder. Open <code>Motion.html</code> to inspect the result offline. Add <code>--verify</code> with NumPy installed to check deformed surfaces.</p>
+            <div class="terminal">
+              <button data-copy="command"><svg><use href="#copy"/></svg><span>Copy</span></button>
+              <code id="command">python -B motion-forge/scripts/pipeline.py --out work/summit --paths motion-forge/assets/examples/paths_stairs.json --layers motion-forge/assets/examples/summit.json --only AN_Summit --fps 120</code>
+            </div>
+            <a class="textLink" href="https://github.com/Cosmic-Game-studios/motion-forge#readme">Blender and Unreal setup <svg><use href="#go"/></svg></a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>Cosmic Game Studios</span><a href="https://github.com/Cosmic-Game-studios/motion-forge#readme">README auf GitHub <svg aria-hidden="true"><use href="#away"/></svg></a></footer>
+  <footer><div class="wrap"><a class="brand" href="#top"><svg><use href="#mark"/></svg>Motion Forge</a><span>Cosmic Game Studios</span><a class="textLink" href="https://github.com/Cosmic-Game-studios/motion-forge/releases/tag/v1.1.0">Release notes <svg><use href="#go"/></svg></a></div></footer>
+  <div id="notice" role="status"></div>
+  <noscript><div class="noJS">Enable JavaScript for the scene and data explorer. <a href="https://github.com/Cosmic-Game-studios/motion-forge">Read the guide and download the clips.</a></div></noscript>
 </body>
 </html>
