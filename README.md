@@ -1,41 +1,41 @@
 # Motion Forge
 
-**Prozedurale Spielanimationen für Unreal Engine 5.9**
+**Coming Soon** · Procedural character animation for Unreal Engine 5.9
 
-Wie verändert sich ein Schritt, wenn der Fuß beim Abrollen am Boden bleibt? Wie greifen Daumen und Finger einen Gegenstand? Die Filme zeigen diese Bewegungen aus verschiedenen Blickwinkeln und in Zeitlupe.
+Motion Forge animates game characters without motion capture recordings. The animation tool is still in development. You can already watch seven preview videos, including footage recorded directly in Unreal Engine 5.9.
 
-[**Videogalerie öffnen**](https://cosmic-game-studios.github.io/motion-forge/) · [Direkt zum Vergleich](https://cosmic-game-studios.github.io/motion-forge/?film=vergleich)
+[**Watch the previews**](https://cosmic-game-studios.github.io/motion-forge/) · [See the Unreal Engine demo](https://cosmic-game-studios.github.io/motion-forge/?film=unreal) · [Compare foot and hand contact](https://cosmic-game-studios.github.io/motion-forge/?film=vergleich)
 
-[![Aero im gestreckten Rückwärtssalto. Zum Film.](media/akrobatik.webp)](https://cosmic-game-studios.github.io/motion-forge/?film=akrobatik)
+[![Aero performing a straight backflip. Watch the acrobatics preview.](media/akrobatik.webp)](https://cosmic-game-studios.github.io/motion-forge/?film=akrobatik)
 
-## Filme
+## Preview videos
 
-Alle Filme laufen in Full HD mit 60 Bildern pro Sekunde. Die Links in der ersten Spalte öffnen die Galerie mit dem passenden Film. Über die letzte Spalte kannst du die MP4-Datei direkt aufrufen.
+All seven videos are available in **1080p at 60 fps**. Select a title to open the interactive player or a duration to open the MP4 directly. The player controls and on-screen titles are in German.
 
-| Film | Worauf du achten kannst | Video |
-| --- | --- | --- |
-| [Salto, Seitstütz und Drehsprung](https://cosmic-game-studios.github.io/motion-forge/?film=akrobatik) | Gestreckter Rückwärtssalto, Lastwechsel auf eine Hand und 360°-Sprung mit versetzter Landung | [0:34](https://cosmic-game-studios.github.io/motion-forge/media/akrobatik.mp4) |
-| [In Unreal Engine 5.9](https://cosmic-game-studios.github.io/motion-forge/?film=unreal) | Direkte Aufnahme aus dem Spielmodus mit Scanner, Mimik und Zweihandgriff in drei unabhängigen Schleifen | [0:12](https://cosmic-game-studios.github.io/motion-forge/media/unreal.mp4) |
-| [Antritt und Gerätegriff](https://cosmic-game-studios.github.io/motion-forge/?film=aktionen) | Abbremsen, Landung auf einem Bein, Knien, Scanner aufnehmen und beidhändig greifen | [0:31](https://cosmic-game-studios.github.io/motion-forge/media/aktionen.mp4) |
-| [Gehen, Laufen, Sprint](https://cosmic-game-studios.github.io/motion-forge/?film=lauf) | Fersenaufsatz, Abrollen über den Vorfuß und gegenläufiger Armschwung | [0:31](https://cosmic-game-studios.github.io/motion-forge/media/lauf.mp4) |
-| [Spiel der Finger](https://cosmic-game-studios.github.io/motion-forge/?film=finger) | Sieben Daumenkontakte, versetztes Einrollen und Wechsel der Handzeichen | [0:38](https://cosmic-game-studios.github.io/motion-forge/media/finger.mp4) |
-| [Blick und Mimik](https://cosmic-game-studios.github.io/motion-forge/?film=mimik) | Blickwechsel, Lidschlag, asymmetrisches Lächeln und stumme Mundformen | [0:25](https://cosmic-game-studios.github.io/motion-forge/media/mimik.mp4) |
-| [Fuß und Griff im Vergleich](https://cosmic-game-studios.github.io/motion-forge/?film=vergleich) | Unterschiede bei der Fußstellung, den Handgelenken und dem Abstand zum Griff | [1:01](https://cosmic-game-studios.github.io/motion-forge/media/vergleich.mp4) |
+| Preview | What to watch for | MP4 |
+| --- | --- | ---: |
+| [Backflip, side plank and 360° jump](https://cosmic-game-studios.github.io/motion-forge/?film=akrobatik) | Watch how Aero transfers weight onto one hand and lands the spin one foot at a time. | [0:34](https://cosmic-game-studios.github.io/motion-forge/media/akrobatik.mp4) |
+| [Unreal Engine 5.9 gameplay preview](https://cosmic-game-studios.github.io/motion-forge/?film=unreal) | Three animation loops run side by side in Play mode. Follow the scanner, the facial expressions and the two-handed grip. | [0:12](https://cosmic-game-studios.github.io/motion-forge/media/unreal.mp4) |
+| [Sprint, landing and pickup](https://cosmic-game-studios.github.io/motion-forge/?film=aktionen) | Aero brakes, lands on one leg, kneels to pick up a scanner and switches to a two-handed grip. | [0:31](https://cosmic-game-studios.github.io/motion-forge/media/aktionen.mp4) |
+| [Walking, running and sprinting](https://cosmic-game-studios.github.io/motion-forge/?film=lauf) | Compare heel strike, the roll onto the forefoot and the swing of the opposite arm. | [0:31](https://cosmic-game-studios.github.io/motion-forge/media/lauf.mp4) |
+| [Finger coordination](https://cosmic-game-studios.github.io/motion-forge/?film=finger) | The thumb makes seven fingertip contacts before the fingers curl in sequence and form hand signs. | [0:38](https://cosmic-game-studios.github.io/motion-forge/media/finger.mp4) |
+| [Gaze and facial expressions](https://cosmic-game-studios.github.io/motion-forge/?film=mimik) | Follow the eyes, then the head. Look for blinks, an uneven smile and silent speech movements. | [0:25](https://cosmic-game-studios.github.io/motion-forge/media/mimik.mp4) |
+| [Foot and grip comparison](https://cosmic-game-studios.github.io/motion-forge/?film=vergleich) | Check for sliding feet, shifting wrists and gaps between the palms and the handle. | [1:01](https://cosmic-game-studios.github.io/motion-forge/media/vergleich.mp4) |
 
-## Einen Kontakt genau ansehen
+## Inspect a movement frame by frame
 
-1. Wähle einen Film und springe unter dem Player direkt zum gewünschten Kapitel.
-2. Stelle das Tempo auf **0,25×**. In den bereits verlangsamten Aufnahmen wirkt diese Einstellung zusätzlich.
-3. Pausiere kurz vor dem Kontakt. Mit den beiden Einzelbildtasten oder mit **Komma** und **Punkt** kannst du jeweils ein Bild zurück oder vorwärts gehen. Mit den Pfeiltasten springst du fünf Sekunden.
+1. Choose a chapter below the player. For a close look at the grip, open [Sprint, landing and pickup](https://cosmic-game-studios.github.io/motion-forge/?film=aktionen) and select the chapter at **0:20**.
+2. Set playback speed to **0.25×**. This slows down even the sections already shown in slow motion.
+3. Pause just before contact. Press **comma** to step back one frame or **period** to step forward. You can also use the frame buttons below the video. The left and right arrow keys skip five seconds.
 
-## Wie die Bewegungen entstehen
+## How Motion Forge works
 
-Die Körperbewegungen entstehen ohne Motion-Capture-Aufnahmen. Vorgegebene Posen, Gelenkwinkel und Kontaktziele steuern die Figur. Das Körpermodell Aero besitzt 53 Knochen, davon 30 für die Finger. Eine separate Gesichtsstudie steuert die Mimik über 52 Kanäle. Die Hand- und Gesichtsstudien sind stumm.
+Motion Forge combines authored poses, joint angles and contact targets to control where the feet meet the ground and how the hands hold an object. Aero’s body rig has 53 bones, including 30 finger bones. A separate facial rig uses 52 expression channels. The finger and facial studies are silent.
 
-Im direkten Vergleich zeigen beide Seiten dieselbe Choreografie. Links interpoliert die Figur fünf ausgewählte Posen pro Sekunde sowie zusätzliche Ereignisposen. Rechts werden die Bewegungen mit 120 Abtastungen pro Sekunde berechnet und die Kontakte korrigiert. Der Vergleich zeigt den gemeinsamen Effekt beider Änderungen. Ein aufgezeichneter Mensch dient dabei nicht als Referenz.
+In the [side-by-side comparison](https://cosmic-game-studios.github.io/motion-forge/?film=vergleich), both figures perform the same choreography. The figure on the left interpolates between five poses per second and extra poses at key events. On the right, Motion Forge samples the movement 120 times per second and corrects foot and hand contact. The comparison shows the combined effect of those two changes. Neither side uses recorded motion capture.
 
-Die gezeigten Kontakte und Abstände beziehen sich auf die Testfigur. Andere Körperproportionen, Schuhe und Griffweiten erfordern eine eigene Abstimmung.
+The contact measurements apply to the demo rig. Characters with different proportions, footwear or grip sizes need their own adjustments.
 
 ---
 
-[Cosmic Game Studios](https://github.com/Cosmic-Game-studios) · [Motion Forge ansehen](https://cosmic-game-studios.github.io/motion-forge/)
+[Cosmic Game Studios](https://github.com/Cosmic-Game-studios) · [Watch Motion Forge](https://cosmic-game-studios.github.io/motion-forge/)
