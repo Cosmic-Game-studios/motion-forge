@@ -1,0 +1,10 @@
+{
+  "clips": [{
+    "name": "AN_Sidestep",
+    "label": "Seitwärts ausweichen und zurückgehen",
+    "steps": [
+      {"to": [1.02, 0.01]},
+      {"to": [1.02, -1.27]}
+    ]
+  }]
+}

@@ -1,0 +1,12 @@
+{
+  "clips": [{
+    "name": "AN_CurvedWalk",
+    "label": "Im Bogen um die Ecke",
+    "steps": [
+      {"to": [0.00, 1.68]},
+      {"to": [0.38, 2.71], "facing": 42},
+      {"to": [1.32, 3.09], "facing": 90},
+      {"to": [2.67, 3.09], "facing": 90}
+    ]
+  }]
+}

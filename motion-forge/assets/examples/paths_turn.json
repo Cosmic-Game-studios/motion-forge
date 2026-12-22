@@ -1,0 +1,11 @@
+{
+  "clips": [{
+    "name": "AN_TurnAndGo",
+    "label": "Anhalten, umdrehen und weitergehen",
+    "steps": [
+      {"to": [0, 1.1], "hold": 0.52},
+      {"to": [0, 1.1], "facing": 93},
+      {"to": [1.25, 1.1], "facing": 93}
+    ]
+  }]
+}

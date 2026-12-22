@@ -1,0 +1,27 @@
+{
+  "sequences": [
+    {
+      "name": "AN_Bend",
+      "label": "Im Lauf die Richtung wechseln",
+      "heading": -20,
+      "origin": [-1, 0],
+      "segments": [
+        {"clip": "AN_Walk", "support": "right"},
+        {"clip": "AN_Run", "phase": 0, "repeat": 2, "join": {"turn": 65}},
+        {"clip": "AN_Sprint", "repeat": 2, "join": {"turn": -45}},
+        {"clip": "AN_Run", "support": "right"}
+      ]
+    },
+    {
+      "name": "AN_PivotJump",
+      "label": "Anhalten, drehen und springen",
+      "segments": [
+        {"clip": "AN_Idle", "end": 0.65},
+        {"clip": "AN_Walk", "support": "left"},
+        {"clip": "AN_Turn"},
+        {"clip": "AN_Jump", "join": {"duration": 0.32}},
+        {"clip": "AN_Idle", "end": 0.75}
+      ]
+    }
+  ]
+}

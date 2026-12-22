@@ -1,0 +1,6 @@
+interface:
+  display_name: "Motion Forge"
+  short_description: "Spielanimationen für Körper, Hände und Gesicht"
+  default_prompt: "Nutze $motion-forge, um meine Spielfigur zu animieren. Zeige mir eine Vorschau und prüfe Kontakte, Übergänge und den Export für Unreal."
+policy:
+  allow_implicit_invocation: true

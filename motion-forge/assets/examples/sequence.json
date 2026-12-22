@@ -1,0 +1,13 @@
+{
+  "sequences": [
+    {
+      "name": "AN_PaceChange",
+      "label": "Gehen · Laufen · Gehen",
+      "segments": [
+        {"clip": "AN_Walk", "repeat": 2},
+        {"clip": "AN_Run", "repeat": 3},
+        {"clip": "AN_Walk", "repeat": 2}
+      ]
+    }
+  ]
+}

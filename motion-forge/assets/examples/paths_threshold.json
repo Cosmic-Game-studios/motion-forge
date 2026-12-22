@@ -1,0 +1,10 @@
+{
+  "clips": [{
+    "name": "AN_AutoRail",
+    "label": "Über die Schwelle steigen",
+    "terrain": {"boxes": [
+      {"center": [0, 0.12, 0.825], "size": [1.7, 0.095]}
+    ]},
+    "steps": [{"to": [0, 2.14]}]
+  }]
+}

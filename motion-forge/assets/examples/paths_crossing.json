@@ -1,0 +1,10 @@
+{
+  "clips": [{
+    "name": "AN_Curb",
+    "label": "Über einen erhöhten Tritt",
+    "terrain": {"boxes": [
+      {"center": [0, 0.18, 1.08], "size": [2.5, 0.39]}
+    ]},
+    "steps": [{"to": [0, 2.24]}]
+  }]
+}

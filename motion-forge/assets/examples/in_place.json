@@ -1,0 +1,8 @@
+{
+  "clips": [
+    {"name":"AN_Walk_IP","label":"Gehen am Ort","base":"walk"},
+    {"name":"AN_Run_IP","label":"Laufen am Ort","base":"run"},
+    {"name":"AN_Sprint_IP","label":"Sprint am Ort","base":"sprint"},
+    {"name":"AN_Sneak_IP","label":"Schleichen am Ort","base":"sneak"}
+  ]
+}

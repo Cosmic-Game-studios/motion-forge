@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Motion Forge · Animationsstudio</title>
+<style>
+:root {
+  --ink:#10191e; --panel:#162126; --row:#233138; --line:#304047; --muted:#a1b3bb;
+  --white:#f2f6f7; --hot:#ff754c; --cool:#4cdac7; --stage:#172a33;
+  --mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;
+  --side:clamp(230px,19.5vw,314px); --header:62px; --timeline:165px;
+  --pad:clamp(18px,2.1vw,38px);
+  font:14px/1.35 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  color:var(--white); background:var(--ink); font-synthesis:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:grid;grid-template-rows:var(--header) minmax(0,1fr);height:100dvh}
+h1,h2,p{margin:0}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;background:none;padding:0;border:0;border-radius:6px;white-space:nowrap;transition:background .12s,color .12s}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{background:#ffffff12;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+svg{width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.solid{stroke:none;fill:currentColor}
+.mono,.eyebrow,.value,.meter b,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.095em;line-height:1.15;text-transform:uppercase}
+.icon{width:35px;height:35px;flex-shrink:0}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 22px;gap:20px;background:var(--ink);border-bottom:1px solid #2c3940}
+.brand,.nav,.quality,.cluster,.group,.transport,.status,.camera,.tools,.playback,.legend,.meter,.frame{display:flex;align-items:center}
+.brand{gap:11px;font-size:21px;font-weight:660;letter-spacing:-.04em;white-space:nowrap}
+.brand svg{color:var(--hot);width:32px;height:27px}
+.brand small{font-weight:400;font-size:13px;color:var(--muted);letter-spacing:.005em;border-left:1px solid var(--line);margin-left:7px;padding-left:18px}
+.nav{gap:14px}
+.quality{gap:14px;color:var(--muted);font:12.5px var(--mono);letter-spacing:.05em;padding-right:5px}
+.quality i{display:block;width:3px;height:3px;border-radius:50%;background:#687d88}
+#help,#measurements{color:#bacbd2}
+#measurements{font-size:13px;font-weight:560;padding:0 10px;height:34px}
+#measurements svg{width:17px;height:17px}
+#help svg{width:21px;height:21px}
+#save{gap:8px;padding:0 14px;height:34px;background:#f0f5f5;color:#18272e;font-size:13px;font-weight:620;letter-spacing:-.015em}
+#save:hover{background:#d4e4e6}
+#save svg{width:16px;height:16px;stroke-width:2}
+main{display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--timeline);min-height:0}
+aside{display:flex;flex-direction:column;grid-row:1/3;min-height:0;background:var(--panel);border-right:1px solid #324149}
+.section{display:flex;align-items:center;padding:23px 20px 15px;gap:8px;color:#b1c2ca}
+.num{margin-left:auto;font-size:12px;letter-spacing:0;font-weight:400;color:#a6bbc4;white-space:nowrap}
+#listPages{display:flex;gap:2px;margin:-6px -9px -6px 0}
+#listPages button{width:26px;height:26px;border:1px solid #3c515a;color:#c6d8e0;background:#23333a;border-radius:5px}
+#listPages button:hover:not(:disabled){background:#354a54}
+#listPages svg{width:16px;height:16px}
+#listUp svg{transform:rotate(180deg)}
+@media(max-width:1300px){.section{gap:5px}.section .eyebrow{font-size:11px;letter-spacing:.065em}.num{font-size:11px}#listPages button{width:24px}}
+#library{display:flex;flex-direction:column;gap:4px;padding:0 10px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#506770 transparent;flex:1}
+.clip{flex:none;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;min-height:60px;text-align:left;padding:7px 12px 7px 9px;border-radius:7px;color:var(--white);border:1px solid transparent;position:relative;white-space:normal;line-height:1.3}
+.clip svg.thumb{width:38px;height:44px;color:#acc0ca}
+.clip svg.mode{width:15px;height:15px;color:#839ba6}
+.clip .label{display:block;font-size:14.5px;font-weight:560;letter-spacing:-.012em;overflow-wrap:anywhere}
+.clip .sub{display:flex;align-items:center;gap:7px;color:#a6bbc4;font:12.3px/1.2 var(--mono);margin-top:5px;flex-wrap:wrap}
+.clip .sub i{width:2px;height:2px;border-radius:50%;background:#718b98}
+.clip[aria-current="true"],.clip[aria-current="true"]:hover{background:#2c3d44;border-color:#43555d}
+.clip[aria-current="true"]::before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;background:var(--hot)}
+.clip[aria-current="true"] .thumb,.clip[aria-current="true"] .mode{color:var(--hot)}
+.clip[aria-current="true"] .sub{color:#c1d2d7}
+.test{border-top:1px solid var(--line);padding:19px 21px 22px;background:#141f24}
+.test h2{color:#a7bac3;margin-bottom:15px}
+.meter{justify-content:space-between;gap:7px;font-size:12px;color:#adbec6;margin-top:8px}
+.meter b{font-size:13px;color:#e3edef;font-weight:400;white-space:nowrap}
+#stage{isolation:isolate;position:relative;background:radial-gradient(ellipse at 48% 49%,#ffffff78,transparent 71%),linear-gradient(180deg,#cbd4db,#edf1f3 44%,#d2dde0);color:var(--stage);min-height:0;overflow:hidden}
+#viewport,#overlay{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#viewport{cursor:grab}
+#viewport:active{cursor:grabbing}
+#overlay{pointer-events:none}
+.stagehud{position:absolute;inset:0;pointer-events:none}
+.stagehud button,.stagehud select{pointer-events:auto}
+.now{position:absolute;top:var(--pad);left:var(--pad);display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-width:31%;min-width:0}
+.now .eyebrow{color:#4a636e;font-size:12px;font-weight:500;letter-spacing:.075em}
+.now h1{font-size:clamp(24px,2.35vw,41px);letter-spacing:-.047em;line-height:1.06;font-weight:650;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.probe{margin-top:12px;width:185px;display:grid;gap:7px;padding-top:12px;border-top:1px solid #142b3936;color:#253f4c}
+.probe .eyebrow{font-size:10.5px;letter-spacing:.06em;font-weight:600;margin-bottom:2px}
+.probe .sample{display:grid;align-items:center;grid-template-columns:16px 14px 1fr auto;font-size:12px}
+.probe .sample::before{content:"";width:8px;height:8px;background:var(--c);box-shadow:0 0 0 1px #2c465374;border-radius:50%}
+.probe .sample b{font:600 12px var(--mono)}
+.probe .sample output{font:13px var(--mono);white-space:nowrap}
+.chooser{display:none;pointer-events:auto;position:relative;min-width:0;width:max-content;max-width:100%}
+#mobileClip{min-width:0;max-width:100%;border:0;appearance:none;background:transparent;color:var(--stage);font-weight:650;font-size:22px;line-height:1.25;letter-spacing:-.04em;padding:0 20px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chooser svg{position:absolute;right:0;top:50%;width:17px;height:17px;transform:translateY(-42%);pointer-events:none}
+select option{background:var(--panel);color:var(--white);font-size:16px;font-weight:400}
+.camera,.tools{position:absolute;right:var(--pad);top:var(--pad);gap:8px}
+.tools{inset:auto auto var(--pad) var(--pad)}
+.glass{border-radius:8px;background:#f9fbfccc;box-shadow:0 1px 2px #132f3d16,0 0 0 1px #2c46531c;padding:3px;display:flex;gap:2px}
+.glass button{font-size:12.5px;letter-spacing:-.005em;font-weight:560;height:29px;padding:0 12px;min-width:30px;color:#405862;border-radius:5px}
+.glass button:not(:disabled):hover{background:#18333e16;color:var(--stage)}
+.glass button[aria-pressed="true"],.glass button[aria-pressed="true"]:hover{background:#253840;color:white;box-shadow:0 1px 2px #23394220}
+.glass button.icon{padding:0 7px;width:30px}
+.glass button svg{width:16px;height:16px}
+.tools .glass button{gap:7px;padding:0 11px}
+.tools .glass button svg{stroke-width:1.85}
+#hint{position:absolute;right:var(--pad);bottom:calc(var(--pad) + 10px);display:flex;align-items:center;gap:7px;color:#506874;font-size:12px;transition:opacity .4s}
+#hint svg{width:15px;height:15px}
+#fallback{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:40%;background:#ffffffda;padding:5px 10px;color:#445b64;font-size:12px;text-align:center;border-radius:5px}
+#loading{display:grid;position:absolute;inset:0;place-content:center;background:#e4ebee;gap:16px;color:#4b606a;z-index:5;text-align:center;font-size:14px;padding:30px}
+#loading::before{content:"";justify-self:center;width:22px;height:22px;border-radius:50%;border:2px solid #aebfc6;border-top-color:var(--stage);animation:spin 1s linear infinite}
+#loading.failed::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.deck{padding:0 var(--pad);background:var(--ink);display:flex;flex-direction:column;justify-content:space-evenly;min-width:0}
+.transport{justify-content:space-between;gap:16px}
+.group,.playback,.frame{gap:5px}
+.group button{color:#c4d2d8}
+.group #play{width:40px;height:40px;border-radius:50%;color:#142127;background:var(--hot)}
+.group #play:hover{background:#ff936e}
+.group #play svg{width:20px;height:20px}
+#repeat{margin-left:6px}
+#repeat[aria-pressed="true"]{color:var(--hot);background:#ff754c16}
+.status{gap:18px;color:#a6bbc4;font:13px var(--mono);white-space:nowrap}
+.status b{color:var(--white);font-weight:500}
+.status .time{font-size:15px}
+.status .frame{border-left:1px solid #35474f;padding-left:18px}
+.playback{gap:2px;background:#1c292f;border:1px solid #32434b;border-radius:7px;padding:3px}
+.playback button{height:26px;min-width:43px;padding:0 8px;border-radius:4px;font:12px var(--mono);color:#aac0ca}
+.playback button[aria-pressed="true"]{background:#425761;color:white}
+.timeline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:16px;padding:0 6px 5px 0}
+.legend{display:grid;gap:10px;font-size:12px;color:#bccdd5;line-height:13px}
+.legend>span{display:flex;align-items:center}
+.legend>span::before{content:"";display:inline-block;margin-right:8px;width:6px;height:6px;border-radius:100%;background:var(--c)}
+.foot{margin-right:4px}
+.left{--c:var(--cool)}
+.right{--c:var(--hot)}
+#track{position:relative;cursor:ew-resize;touch-action:none;user-select:none;display:grid;gap:10px}
+#ruler{position:relative;height:23px;display:block;color:#acbdc5;font:11.5px var(--mono)}
+#ruler i{position:absolute;bottom:0;height:4px;border-left:1px solid #41545d}
+#ruler i.major{height:7px;border-color:#8296a0}
+#ruler span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+#ruler span.start{transform:none}
+#ruler span.end{transform:translateX(-100%)}
+.lane{position:relative;border-radius:3px;background:#24353d;height:13px;overflow:hidden}
+.lane i{position:absolute;top:0;bottom:0;background:var(--c);opacity:.69;border-radius:3px}
+.lane i.live{opacity:1}
+#cursor{pointer-events:none;position:absolute;top:12px;bottom:-4px;width:2px;left:0;background:white;box-shadow:0 0 4px #07111690;transform:translateX(-1px)}
+#cursor::before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:10px;height:10px;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%);background:white}
+#seek{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+#track:has(input:focus-visible){outline:2px solid #fff9;outline-offset:7px;border-radius:2px}
+dialog{width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:25px;border:1px solid #40565f;background:var(--panel);color:var(--white);border-radius:13px;box-shadow:0 16px 70px #0005;font-size:14px;scrollbar-width:thin}
+dialog::backdrop{background:#0d191fc0}
+dialog h2{display:flex;justify-content:space-between;align-items:center;font-size:19px;letter-spacing:-.025em;font-weight:620}
+dialog dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin:17px 0 20px}
+dialog dt{color:#d8e6e9}
+dialog dd{margin:0;color:#afc2cc}
+dialog p{border-top:1px solid var(--line);padding-top:15px;color:#b0c2ca;line-height:1.55;font-size:13px}
+dialog p+p{border-top:0;padding-top:10px}
+dialog b{font-weight:620;color:#f5f8fa}
+#reportTitle{overflow-wrap:anywhere;letter-spacing:-.03em}
+#reportFile{color:#99adb8;font:12px var(--mono);overflow-wrap:anywhere}
+#readings{grid-template-columns:1fr auto;gap:8px 12px;border-top:1px solid var(--line);padding-top:16px}
+#readings dt{color:#bcced6;font-size:13px}
+#readings dd{color:#ecf3f5;text-align:right;font:13px/1.35 var(--mono)}
+#readings dd.main{color:var(--cool)}
+body.focus{grid-template-rows:1fr}
+body.focus main{grid-template-columns:1fr;grid-template-rows:1fr var(--timeline)}
+body.focus header,body.focus aside{display:none}
+body.focus .now h1{display:none}
+body.focus .chooser{display:flex}
+body.focus #mobileClip{font-size:clamp(22px,2.5vw,34px)}
+body.clean{display:block}
+body.clean main,body.clean #stage{display:block;width:100%;height:100%}
+body.clean header,body.clean aside,body.clean .stagehud,body.clean .deck{display:none}
+@media(min-height:950px) and (min-width:1100px){
+  :root{--timeline:180px;--header:68px}
+  .clip{min-height:68px}
+  .section{padding:27px 22px 18px}
+  .test{padding:23px 24px 27px}
+  .meter{font-size:13px}
+}
+@media(max-height:810px){
+  :root{--header:54px;--timeline:145px}
+  .clip{min-height:52px;padding-top:4px;padding-bottom:4px;gap:9px}
+  .section{padding:16px 18px 12px}
+  .test{padding:15px 19px 17px}
+  .test h2{margin-bottom:10px}
+  .meter{margin-top:6px}
+}
+@media(max-height:690px){
+  :root{--header:50px;--timeline:125px;--pad:17px}
+  .clip{min-height:48px}
+  .clip svg.thumb{height:38px}
+  .test h2{display:none}
+  .test{padding:6px 16px 11px}
+  #hint{display:none}
+  .group #play{height:35px;width:35px}
+  .timeline{padding-bottom:1px}
+}
+@media(max-width:1110px){
+  .quality{display:none}
+  .status .frame{display:none}
+  .glass button{padding:0 9px}
+  #hint{display:none}
+  .nav{gap:8px}
+  .now h1{font-size:26px}
+  .tools .glass button{padding:0 10px}
+}
+@media(max-width:1020px),(max-height:660px){
+  .probe{display:none}
+}
+@media(max-width:900px),(max-height:510px){
+  :root{--header:53px;--timeline:142px;--pad:17px}
+  main{grid-template-columns:minmax(0,1fr)}
+  aside,.now h1{display:none}
+  .chooser{display:flex}
+  .now{max-width:45%;gap:3px}
+  .brand small,#measurements span{display:none}
+  #measurements{padding:0;width:31px}
+  .status .frame{display:none}
+  header{padding:0 14px}
+  .brand{gap:8px;font-size:19px}
+  .brand svg{width:26px}
+  #fallback{top:auto;bottom:62px}
+}
+@media(max-width:640px){
+  :root{--timeline:143px;--pad:14px}
+  .status{font-size:12px}
+  .status .time{font-size:13px}
+  .now{max-width:57%;gap:4px}
+  .now .eyebrow{font-size:10px}
+  .camera .glass:first-child{display:none}
+  #mobileViews{display:flex!important}
+  #mobileView{background:transparent;border:0;padding:0 20px 0 8px;height:29px;appearance:none;font-size:12px;font-weight:600;color:var(--stage);max-width:90px}
+  #mobileViews svg{right:7px;width:14px}
+  #focusMode{width:29px}
+  .playback button{min-width:31px;padding:0 6px;font-size:11px}
+  .playback{gap:0}
+  .transport{gap:4px}
+  .group{gap:2px}
+  .group .icon{width:28px;height:30px}
+  .group #play{width:36px;height:36px}
+  #repeat{margin-left:0}
+  .timeline{gap:10px;padding-right:4px}
+  .legend{font-size:11px}
+  .legend>span::before{margin-right:5px}
+  .tools .glass button{font-size:12px;gap:6px}
+  .brand{font-size:18px}
+  #save{padding:0 10px;font-size:12px;height:31px}
+  #save .text{display:none}
+  #mobileClip{font-size:20px}
+  #fallback{max-width:90%}
+}
+@media(max-width:485px){
+  :root{--timeline:164px}
+  .transport{display:grid;grid-template-columns:1fr auto;row-gap:12px}
+  .status{grid-row:2;grid-column:1/3;justify-content:space-between;font-size:11px}
+  .status .time{font-size:12px}
+  .status .frame{display:flex;border:0;padding:0}
+  .legend .foot{display:none}
+  .group{gap:5px}
+  .group .icon{width:30px}
+  #repeat{margin-left:1px}
+  .playback button{padding:0 6px;min-width:29px}
+  .tools .glass button{padding:0 8px}
+  .nav{gap:4px}
+  dialog{padding:18px}
+  #readings dt,#readings dd{font-size:12px}
+}
+@media(max-width:340px){
+  :root{--pad:10px}
+  .group{gap:0}
+  .brand{font-size:16px}
+  header{gap:8px}
+  .nav{gap:4px}
+  #save span{display:none}
+  #help,#measurements{width:26px}
+  .tools .glass button{padding:0 6px}
+  .camera{gap:5px}
+  .now{max-width:54%}
+}
+@media(max-height:510px){
+  :root{--header:0px;--timeline:92px;--pad:10px}
+  body{grid-template-rows:1fr}
+  header,.labelExtra,#focusMode{display:none}
+  .camera>.glass:last-child{display:none}
+  .deck{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;padding:5px var(--pad) 8px}
+  .transport{display:flex;gap:5px;row-gap:0}
+  .status .frame{display:none}
+  .timeline{padding:0 6px 0 0}
+  .legend,#track{gap:5px}
+  .legend{font-size:10px;line-height:8px}
+  .lane{height:8px}
+  #ruler{height:15px;font-size:9px}
+  #ruler i.major{height:4px}
+  #ruler i:not(.major){height:2px}
+  .tools .glass button{padding:0 7px}
+  .tools .glass button span{display:none}
+  .now{gap:2px;max-width:34%}
+  #mobileClip{font-size:16px}
+  .now .eyebrow{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+ <defs>
+  <symbol id="i-help" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5.5 9h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m-13 3h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1M8 15h8"/></symbol>
+  <symbol id="i-meter" viewBox="0 0 24 24"><path d="M3 3v17h18M7 15l4-6 4 3 6-8"/><circle cx="7" cy="15" r="1"/><circle cx="11" cy="9" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="21" cy="4" r="1"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2.8 20.5 6 17 9.2M20.5 6H8a5 5 0 0 0-5 5m4 10.2L3.5 18 7 14.8M3.5 18H16a5 5 0 0 0 5-5"/></symbol>
+  <symbol id="i-once" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.7A1.3 1.3 0 0 1 8.44 3.6l12 7.3a1.27 1.27 0 0 1 0 2.2l-12 7.3A1.3 1.3 0 0 1 6.5 19.3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5.7a1 1 0 0 1 1.6-.8l8.4 6.3a1 1 0 0 1 0 1.6l-8.4 6.3a1 1 0 0 1-1.6-.8Z"/><rect x="17" y="5" width="2.3" height="14" rx="1"/></symbol>
+  <symbol id="i-skeleton" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6v7m-6-2 2-3h8l2 3m-6 2-3 3-1 5m4-8 3 3 1 5"/><circle cx="5" cy="13" r="1.5"/><circle cx="19" cy="13" r="1.5"/></symbol>
+  <symbol id="i-path" viewBox="0 0 24 24"><circle cx="4.5" cy="17.5" r="2.5"/><circle cx="19.5" cy="6.5" r="2.5"/><path d="M7 17.5h8a2.75 2.75 0 0 0 0-5.5H9a2.75 2.75 0 0 1 0-5.5h8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="m2 19 4-14h12l4 14ZM10 5 8.5 19M14 5l1.5 14M5 9h14M3.5 14h17"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="i-unfocus" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="brand"><svg class="solid" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 26L9 2H16L7 26ZM10 26L19 2H26L17 26ZM20 26L29 2H36L27 26Z"/></svg>Motion Forge<small>Animationsstudio</small></div>
+ <nav class="nav" aria-label="Werkzeuge">
+  <div class="quality"><span id="rate"></span><i></i><span id="joints"></span></div>
+  <button id="measurements" aria-label="Messwerte der aktiven Animation" title="Messwerte der aktiven Animation (M)" disabled><svg><use href="#i-meter"/></svg><span>Messwerte</span></button>
+  <button id="help" class="icon" aria-label="Bedienung und Tastenkürzel" title="Bedienung und Tastenkürzel (?)"><svg><use href="#i-help"/></svg></button>
+  <button id="save" aria-label="GLB mit allen Animationen speichern" title="GLB mit allen Animationen speichern" disabled><svg><use href="#i-save"/></svg><span>GLB<span class="text"> speichern</span></span></button>
+ </nav>
+</header>
+<main>
+ <aside>
+  <div class="section">
+   <h2 class="eyebrow">Animationen</h2>
+   <span id="count" class="num"></span>
+   <div id="listPages" hidden>
+    <button id="listUp" aria-label="Zurückblättern" aria-controls="library" title="Zurückblättern (Bild auf)"><svg><use href="#i-chevron"/></svg></button>
+    <button id="listDown" aria-label="Weiterblättern" aria-controls="library" title="Weiterblättern (Bild ab)"><svg><use href="#i-chevron"/></svg></button>
+   </div>
+  </div>
+  <nav id="library" aria-label="Animation wählen"></nav>
+  <section class="test" aria-label="Messwerte der aktiven Animation">
+   <h2 class="eyebrow">Kontaktprüfung</h2>
+   <div class="meter" title="Fußrutschen während des Bodenkontakts laut Prüfbericht"><span>Fußrutschen</span><b id="slip">–</b></div>
+   <div class="meter" title="Eindringtiefe der Kontaktpunkte unter der Bodenebene laut Prüfbericht"><span>Eindringtiefe</span><b id="depth">–</b></div>
+  </section>
+ </aside>
+ <section id="stage" aria-label="Dreidimensionale Animationsvorschau">
+  <canvas id="viewport" aria-label="Modell mit der Maus oder einem Finger drehen, per Mausrad oder mit zwei Fingern zoomen"></canvas>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <div class="stagehud">
+   <div class="now">
+    <div class="eyebrow" id="clipMeta"></div>
+    <h1 id="current"></h1>
+    <div class="chooser"><select id="mobileClip" aria-label="Animation wählen"></select><svg><use href="#i-chevron"/></svg></div>
+    <div id="probe" class="probe" hidden>
+     <div class="eyebrow">Abstand zum Boden</div>
+     <div class="left sample"><b>L</b><span id="phaseL"></span><output id="clearanceL" aria-live="off"></output></div>
+     <div class="right sample"><b>R</b><span id="phaseR"></span><output id="clearanceR" aria-live="off"></output></div>
+    </div>
+   </div>
+   <div class="camera" role="group" aria-label="Kameraansicht">
+    <div class="glass" id="views">
+     <button data-view="orbit" aria-pressed="true" title="Perspektive und Zoom zurücksetzen">Orbit</button>
+     <button data-view="front" aria-pressed="false">Vorne</button>
+     <button data-view="side" aria-pressed="false">Seite</button>
+     <button data-view="back" aria-pressed="false">Hinten</button>
+    </div>
+    <div hidden id="mobileViews" class="chooser glass">
+     <select id="mobileView" aria-label="Kameraansicht">
+      <option value="orbit">Orbit</option><option value="front">Vorne</option>
+      <option value="side">Seite</option><option value="back">Hinten</option>
+     </select><svg><use href="#i-chevron"/></svg>
+    </div>
+    <div class="glass">
+     <button class="icon" id="focusMode" aria-label="Großansicht" aria-pressed="false" title="Großansicht (F)"><svg><use href="#i-focus"/></svg></button>
+    </div>
+   </div>
+   <div class="tools" role="group" aria-label="Analyselayer">
+    <div class="glass">
+     <button id="bones" aria-label="Skelett" aria-pressed="false" title="Gelenke einblenden (S)"><svg><use href="#i-skeleton"/></svg><span>Skelett</span></button>
+     <button id="trails" aria-label="Fußbahnen" aria-pressed="false" title="Bahnen der linken und rechten Fußspitze (B)"><svg><use href="#i-path"/></svg><span>Fußbahnen</span></button>
+     <button id="grid" aria-label="Bodenraster" aria-pressed="true" title="Bodenraster mit 25 cm Abstand (G)"><svg><use href="#i-grid"/></svg><span>Raster</span></button>
+    </div>
+   </div>
+   <div id="hint"><svg><use href="#i-mouse"/></svg>Ziehen zum Drehen · Mausrad zum Zoomen</div>
+  </div>
+  <div id="fallback" hidden>WebGL 2 ist inaktiv. Die Gelenkansicht bleibt verfügbar.</div>
+  <div id="loading" role="status">Animationen werden geladen …</div>
+ </section>
+ <section class="deck" aria-label="Wiedergabe und Fußkontakte">
+  <div class="transport">
+   <div class="group" role="group" aria-label="Wiedergabe">
+    <button id="prev" class="icon" aria-label="Vorheriges Bild" title="Vorheriges Bild (←)"><svg class="solid" style="transform:rotate(180deg)"><use href="#i-step"/></svg></button>
+    <button id="play" aria-label="Abspielen" title="Abspielen (Leertaste)"><svg class="solid"><use href="#i-play"/></svg></button>
+    <button id="next" class="icon" aria-label="Nächstes Bild" title="Nächstes Bild (→)"><svg class="solid"><use href="#i-step"/></svg></button>
+    <button id="repeat" class="icon" aria-label="Wiederholen" aria-pressed="true" title="Wiederholen (R)"><svg><use href="#i-repeat"/></svg></button>
+   </div>
+   <div class="status">
+    <span class="time"><b id="elapsed">0,00</b> / <span id="duration"></span> s</span>
+    <span class="frame">Bild <b id="frame">0</b> / <span id="last"></span></span>
+   </div>
+   <div class="playback" role="group" aria-label="Abspielgeschwindigkeit">
+    <button data-speed="0.25" aria-pressed="false">0,25×</button>
+    <button data-speed="0.5" aria-pressed="false">0,5×</button>
+    <button data-speed="1" aria-pressed="true">1×</button>
+    <button data-speed="1.5" aria-pressed="false">1,5×</button>
+   </div>
+  </div>
+  <div class="timeline">
+   <div class="legend">
+    <span class="left"><span class="foot">Fuß</span> links</span>
+    <span class="right"><span class="foot">Fuß</span> rechts</span>
+   </div>
+   <div id="track">
+    <div id="ruler"></div>
+    <div id="laneL" class="lane left"></div>
+    <div id="laneR" class="lane right"></div>
+    <div id="cursor"></div>
+    <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Einzelbild auswählen">
+   </div>
+  </div>
+ </section>
+</main>
+<dialog id="guide">
+ <h2>Bedienung<button class="icon" id="close" aria-label="Hilfe schließen"><svg><use href="#i-close"/></svg></button></h2>
+ <dl>
+  <dt>Ziehen</dt><dd>Kamera drehen</dd>
+  <dt>Rad · zwei Finger</dt><dd>Zoomen</dd>
+  <dt>Leertaste</dt><dd>Abspielen oder pausieren</dd>
+  <dt>← / →</dt><dd>Einzelbilder durchgehen</dd>
+  <dt>Umschalt + ← / →</dt><dd>Zum nächsten Kontaktwechsel springen</dd>
+  <dt>Pos1 / Ende</dt><dd>Anfang oder Ende anzeigen</dd>
+  <dt>↑ / ↓</dt><dd>Vorige oder nächste Animation</dd>
+  <dt>Bild auf / ab</dt><dd>Durch die Liste blättern</dd>
+  <dt>1–9</dt><dd>Animation direkt wählen</dd>
+  <dt>S / B / G</dt><dd>Skelett, Fußbahnen oder Raster</dd>
+  <dt>M</dt><dd>Messwerte der aktiven Animation</dd>
+  <dt>F / R</dt><dd>Großansicht oder Wiederholung</dd>
+ </dl>
+ <p>Die farbigen Balken zeigen <b>Bodenkontakte</b> laut Prüfbericht. Türkis steht für den linken, Orange für den rechten Fuß. Die Fußbahnen folgen den Zehenspitzen. Die Abstandsanzeige verwendet den jeweils tiefsten Messpunkt an Ferse, Ballen oder Zehe. Diese Punkte geben keine Druckverteilung an.</p>
+ <p>Die drei festen Ansichten verwenden eine <b>orthografische Kamera</b>. Eine kleine Rasterzelle entspricht 25 cm. Die Kamera folgt der Bewegung. Bei Clips auf der Stelle simuliert der Boden den Weg aus den Bewegungsdaten, sofern diese vorliegen.</p>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+ <h2><span id="reportTitle"></span><button class="icon" id="closeReport" aria-label="Messwerte schließen"><svg><use href="#i-close"/></svg></button></h2>
+ <div id="reportFile"></div>
+ <dl id="readings"></dl>
+ <p id="method"></p>
+</dialog>
+<script id="data" type="application/json">@@MF_REPORT@@</script>
+<script id="model" type="application/octet-stream">@@MF_GLB@@</script>
+<script>@@MF_VENDOR@@</script>
+<script>@@MF_PLAYER@@</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Motion Forge · Gesichtsstudio</title>
+<style>
+:root{
+  --ink:#10191e;--panel:#172227;--row:#233138;--line:#33434b;--muted:#a4b8c2;
+  --white:#f2f6f7;--hot:#ff754c;--cool:#4cdac7;--blue:#8eb9ff;--stage:#1a303a;
+  --mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;
+  --header:62px;--deck:161px;--side:clamp(298px,24vw,368px);--pad:clamp(18px,2.1vw,38px);
+  font:14px/1.35 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  color:var(--white);background:var(--ink);font-synthesis:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:grid;grid-template-rows:var(--header) minmax(0,1fr);height:100dvh}
+h1,h2,p{margin:0}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;background:none;padding:0;border:0;border-radius:6px;white-space:nowrap;transition:background .12s,color .12s}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{background:#ffffff12;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+svg{width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.solid{stroke:none;fill:currentColor}
+.mono,.eyebrow,output,.value{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.085em;text-transform:uppercase;line-height:1.3}
+.icon{width:35px;height:35px;flex-shrink:0}
+header,.brand,.nav,.camera,.transport,.playback,.group,.status,.title,.tools,.resetrow,.valueRow,.legend span,.phase,.couple,.chips,.clipBar{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;padding:0 23px 0 22px;background:var(--ink);border-bottom:1px solid #2c3940}
+.brand{gap:11px;font-size:21px;font-weight:660;letter-spacing:-.04em;white-space:nowrap}
+.brand svg{color:var(--hot);width:32px;height:27px}
+.brand small{font-weight:400;font-size:13px;color:var(--muted);letter-spacing:.005em;border-left:1px solid var(--line);margin-left:7px;padding-left:18px}
+.nav{gap:13px}
+.nav .mono{font-size:12px;color:var(--muted);letter-spacing:.05em}
+#guideBtn,#editorBtn{color:#c6d6dd}
+#guideBtn svg{width:21px;height:21px}
+#editorBtn{height:34px;padding:0 10px;font-size:13px}
+#editorBtn[aria-pressed="true"]{background:#2c414b;color:var(--white)}
+#save{height:34px;padding:0 14px;gap:8px;background:#f0f5f5;color:#18272e;font-size:13px;font-weight:620;letter-spacing:-.015em}
+#save:hover{background:#d4e4e6}
+#save svg{width:16px;height:16px;stroke-width:2}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:minmax(0,1fr) var(--deck);min-height:0}
+#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 49% 39%,#faf9f2 4%,#e0e7e8 57%,#c6d1d6 100%);color:var(--stage);overflow:hidden}
+#viewport{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#viewport:active{cursor:grabbing}
+.clipBar{position:absolute;top:var(--pad);left:var(--pad);align-items:flex-start;flex-direction:column;gap:11px;max-width:29%}
+.clipBar .eyebrow{color:#506772;margin-left:2px}
+#library{display:grid;width:100%;gap:5px;max-height:calc(100dvh - var(--header) - var(--deck) - 138px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#506770 transparent}
+.clip{display:grid;grid-template-columns:auto minmax(0,1fr);justify-content:start;padding:9px 14px 9px 10px;text-align:left;gap:10px;line-height:1.26;white-space:normal;color:#304853;border:1px solid transparent;letter-spacing:-.012em}
+.clip .label{font-weight:590;font-size:14px;overflow-wrap:anywhere}
+.clip .sub{display:block;margin-top:3px;color:#516c78;font:11.5px/1.3 var(--mono);letter-spacing:.01em}
+.clip .mono{display:flex;align-items:center;justify-content:center;height:26px;width:26px;border-radius:50%;font-size:11.5px;background:#3a525d10}
+.clip:not(:disabled):hover{background:#ffffff59;color:#172d39}
+.clip[aria-current="true"],.clip[aria-current="true"]:hover{color:#f7fbfb;background:#1e343e;border-color:#263e49}
+.clip[aria-current="true"] .sub{color:#bfd0d6}
+.clip[aria-current="true"] .mono{background:#ff754c20;color:#ff906f}
+.camera{position:absolute;right:var(--pad);top:var(--pad);gap:8px}
+.glass{border-radius:8px;background:#f9fbfcd9;box-shadow:0 1px 2px #132f3d16,0 0 0 1px #2c46531c;padding:3px;display:flex;gap:2px}
+.glass button{font-size:12.5px;letter-spacing:-.005em;font-weight:560;height:29px;padding:0 12px;min-width:30px;color:#405862;border-radius:5px}
+.glass button:not(:disabled):hover{background:#18333e16;color:var(--stage)}
+.glass button[aria-pressed="true"],.glass button[aria-pressed="true"]:hover{background:#253840;color:white;box-shadow:0 1px 2px #23394220}
+.glass button.icon{padding:0 7px;width:30px}
+.glass button svg{width:16px;height:16px}
+.chooser{pointer-events:auto;position:relative;min-width:0;max-width:100%}
+.chooser select{appearance:none;display:block;min-width:0;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:transparent;border:0}
+.chooser svg{position:absolute;right:9px;top:50%;width:17px;height:17px;transform:translateY(-46%);pointer-events:none}
+#mobileBar{display:none}
+#mobileClip{color:#263d49;font-size:14px;font-weight:600;padding:6px 26px 6px 9px;line-height:1.25}
+select option{background:var(--panel);color:var(--white);font-size:14px;font-weight:400}
+#cameraSelect{display:none}
+#mobileView{padding:0 25px 0 7px;height:29px;appearance:none;font-size:12px;font-weight:600;color:var(--stage);max-width:90px}
+#detail{position:absolute;bottom:var(--pad);left:var(--pad);display:grid;gap:5px;pointer-events:none;max-width:36%}
+#detail small{font:11.5px/1.2 var(--mono);letter-spacing:.055em;text-transform:uppercase;color:#46616f}
+#detail span{font-size:13px;color:#334e59}
+#detail.invert{background:#14252ad9;border-radius:6px;padding:9px 12px}
+#detail.invert small{color:#b4cad3}
+#detail.invert span{color:#f3f8fa}
+#loading,#error{position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#415b68;z-index:5;text-align:center;padding:32px;background:#e4ebee}
+#error{z-index:0;background:transparent;pointer-events:none;max-width:min(360px,75%);margin:auto}
+#loading::before{content:"";justify-self:center;width:22px;height:22px;border-radius:50%;border:2px solid #aebfc6;border-top-color:var(--stage);animation:spin 1s linear infinite}
+#loading.failed::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+aside{grid-column:2;grid-row:1/3;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid #36464e;z-index:2}
+.editorHead{padding:19px 21px 15px;border-bottom:1px solid var(--line)}
+.title{justify-content:space-between;gap:12px}
+.title h1{font-size:19px;letter-spacing:-.032em;font-weight:620}
+#hide{color:var(--muted);height:28px;width:28px}
+.phase{color:var(--muted);font-size:12px;gap:7px;margin:6px 0 17px}
+.phase i{display:block;width:6px;height:6px;border-radius:50%;background:var(--cool)}
+.editing .phase i{background:var(--hot)}
+.sectionSelect{width:100%;background:#22333b;border:1px solid #3c515b;border-radius:6px}
+.sectionSelect select{width:100%;height:35px;padding:0 30px 0 11px;font-size:13px;font-weight:580}
+.couple{margin-top:13px;gap:8px;cursor:pointer;font-size:12px;color:#c3d2d9}
+.couple input{accent-color:var(--cool);margin:0;width:14px;height:14px}
+#sliders{flex:1;min-height:0;overflow-y:auto;padding:1px 21px 5px;scrollbar-color:#4b606a transparent;scrollbar-width:thin}
+.control{padding:13px 0 12px;border-bottom:1px solid #2b3c44}
+.control:last-child{border-bottom:0}
+.control .title{display:flex;height:20px;align-items:center;margin-bottom:6px;font-size:13.5px;font-weight:550;letter-spacing:-.009em;gap:5px}
+.control .title button{height:21px;width:23px;color:#8da3ae}
+.control .title svg{width:14px;height:14px}
+.control .title button:disabled{visibility:hidden}
+.valueRow{display:grid;grid-template-columns:16px minmax(0,1fr) 46px;min-height:23px;gap:7px}
+.valueRow label{font:12px var(--mono);color:#92abb5;text-align:left}
+.valueRow.single{grid-template-columns:minmax(0,1fr) 48px}
+.valueRow span{font:12px var(--mono);color:#c7d7de;text-align:right}
+.valueRow.changed span{color:#ff9978}
+.valueRow input[type=range]{appearance:none;display:block;width:100%;height:19px;margin:0;background:transparent}
+.valueRow input::-webkit-slider-runnable-track{height:4px;background:var(--fill);border-radius:6px}
+.valueRow input::-moz-range-track{height:4px;background:var(--fill);border-radius:6px}
+.valueRow input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#e2edef;box-shadow:0 0 0 1px #15242b}
+.valueRow input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#e2edef;border:1px solid #15242b}
+.valueRow input:active::-webkit-slider-thumb{background:var(--hot)}
+.editorFoot{padding:15px 20px 19px;border-top:1px solid var(--line);background:#142026}
+.editorFoot p{font-size:12px;line-height:1.45;color:#acc0ca;margin:10px 0 0}
+.resetrow{gap:6px}
+.resetrow button{background:#22343c;border:1px solid #3a4e57;flex:1 1 auto;height:33px;padding:0 7px;font-size:12px;font-weight:550;color:#d4e2e8}
+.resetrow button svg{width:14px;height:14px}
+@media(max-width:1300px){.resetrow button svg{display:none}}
+.deck{padding:0 var(--pad);display:flex;flex-direction:column;justify-content:space-evenly;min-width:0;background:var(--ink)}
+.transport{justify-content:space-between;gap:14px}
+.group,.playback{gap:5px}
+.group button{color:#c4d2d8}
+.group #play{width:40px;height:40px;border-radius:50%;color:#142127;background:var(--hot)}
+.group #play:hover{background:#ff936e}
+.group #play svg{width:20px;height:20px}
+#repeat{margin-left:6px}
+#repeat[aria-pressed="true"]{color:var(--hot);background:#ff754c16}
+.status{gap:18px;color:#a6bbc4;font:13px var(--mono);white-space:nowrap}
+.status b{color:var(--white);font-weight:500}
+.status .time{font-size:15px}
+.status .frame{border-left:1px solid #35474f;padding-left:18px}
+.playback{gap:2px;background:#1c292f;border:1px solid #32434b;border-radius:7px;padding:3px}
+.playback button{height:26px;min-width:43px;padding:0 8px;border-radius:4px;font:12px var(--mono);color:#aac0ca}
+.playback button[aria-pressed="true"]{background:#425761;color:white}
+.timeline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:0 6px 4px 0}
+.legend{display:grid;gap:7px;font-size:12px;color:#bccdd5;line-height:13px}
+.legend span{gap:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:3px;border-radius:3px;background:var(--c)}
+#track{position:relative;height:70px;cursor:ew-resize;touch-action:none;user-select:none;min-width:0}
+#graph{width:100%;height:100%;border-radius:4px}
+#cursor{pointer-events:none;position:absolute;top:0;bottom:13px;width:2px;left:0;background:white;box-shadow:0 0 4px #07111690;transform:translateX(-1px)}
+#cursor::before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:10px;height:10px;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%);background:white}
+#seek{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+#track:has(input:focus-visible){outline:2px solid #fff9;outline-offset:6px;border-radius:3px}
+dialog{width:min(470px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:25px;border:1px solid #40565f;background:var(--panel);color:var(--white);border-radius:13px;box-shadow:0 16px 70px #0005;font-size:14px;scrollbar-width:thin}
+dialog::backdrop{background:#0d191fc0}
+dialog h2{display:flex;justify-content:space-between;align-items:center;font-size:19px;letter-spacing:-.025em;font-weight:620}
+dialog dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin:17px 0 20px}
+dialog dt{color:#d8e6e9}
+dialog dd{margin:0;color:#afc2cc}
+dialog p{border-top:1px solid var(--line);padding-top:15px;color:#b0c2ca;line-height:1.55;font-size:13px}
+dialog p+p{border-top:0;padding-top:10px}
+dialog b{font-weight:620;color:#f5f8fa}
+body.noEditor main{grid-template-columns:minmax(0,1fr)}
+body.noEditor aside{display:none}
+body.clean{display:block}
+body.clean main,body.clean #stage{display:block;width:100%;height:100%}
+body.clean header,body.clean aside,body.clean .deck,body.clean .clipBar,body.clean .camera,body.clean #detail,body.clean #mobileBar{display:none}
+@media(min-height:950px) and (min-width:1100px){
+  :root{--deck:181px;--header:68px}
+  .editorHead{padding:23px 24px 18px}
+  .control{padding:16px 0 15px}
+  .valueRow{min-height:25px}
+  #track{height:84px}
+}
+@media(max-height:810px){
+  :root{--header:54px;--deck:141px}
+  .editorHead{padding:13px 18px}
+  .phase{margin:4px 0 11px}
+  .control{padding:9px 0}
+  .valueRow{min-height:21px}
+  .editorFoot{padding:12px 18px}
+  #track{height:60px}
+}
+@media(max-width:1260px){
+  #detail{display:none}
+  .status .frame{display:none}
+  .glass button{padding:0 9px}
+  .clip{padding:8px;gap:6px}
+  .clip .label{font-size:13px}
+}
+@media(max-width:1130px),(max-height:620px){
+  .clipBar{display:none}
+  #mobileBar{display:block;position:absolute;left:var(--pad);top:var(--pad);width:max-content;max-width:42%}
+  .nav .mono{display:none}
+}
+@media(max-width:940px){
+  :root{--header:53px;--deck:137px;--pad:15px}
+  main{grid-template-columns:minmax(0,1fr)}
+  body:not(.noEditor) main{grid-template-columns:minmax(0,1fr) clamp(254px,36vw,300px);grid-template-rows:minmax(0,1fr)}
+  body:not(.noEditor) .deck{display:none}
+  body:not(.noEditor) .clipBar,body:not(.noEditor) #mobileBar{display:none}
+  body:not(.noEditor) .camera{right:12px;top:10px}
+  body:not(.noEditor) #views{display:none}
+  body:not(.noEditor) #cameraSelect{display:flex}
+  .brand small{display:none}
+  header{padding:0 14px}
+  .brand{gap:8px;font-size:19px}
+  .brand svg{width:26px}
+  .nav{gap:8px}
+  #editorBtn{background:#273c46;color:var(--white)}
+}
+@media(max-width:720px) and (min-height:508px){
+  body:not(.noEditor) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(232px,45dvh,415px)}
+  body:not(.noEditor) aside{grid-column:1;grid-row:2;border-top:1px solid var(--line);border-left:none}
+  body:not(.noEditor) .phase,body:not(.noEditor) .editorFoot p{display:none}
+  body:not(.noEditor) .editorFoot{padding:9px 14px}
+  body:not(.noEditor) .editorHead{padding:8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  body:not(.noEditor) .title h1{font-size:16px}
+  body:not(.noEditor) .editorHead .title{grid-column:1/-1}
+  body:not(.noEditor) .sectionSelect{margin-top:0}
+  body:not(.noEditor) .sectionSelect select{height:30px;font-size:12px}
+  body:not(.noEditor) .couple{margin-top:0;font-size:11px;gap:5px}
+  body:not(.noEditor) #sliders{padding:0 14px}
+  body:not(.noEditor) .control{padding:7px 0}
+}
+@media(max-width:640px){
+  :root{--pad:13px;--deck:135px}
+  .camera #views{display:none}
+  #cameraSelect{display:flex}
+  #mobileBar{max-width:calc(100% - 127px)}
+  #mobileClip{font-size:13px}
+  .status .time{font-size:13px}
+  .playback button{min-width:31px;padding:0 6px;font-size:11px}
+  .playback{gap:0}
+  .transport{gap:4px}
+  .group{gap:2px}
+  .group .icon{width:28px;height:30px}
+  .group #play{width:36px;height:36px}
+  #repeat{margin-left:0}
+  .timeline{gap:10px;padding-right:4px}
+  .legend{font-size:11px}
+  .legend span{gap:5px}
+  .brand{font-size:18px}
+  #save{padding:0 10px;font-size:12px;height:31px}
+  #save .text,#editorBtn span{display:none}
+  #editorBtn{height:31px;padding:0 8px}
+}
+@media(max-width:485px){
+  :root{--deck:157px}
+  .transport{display:grid;grid-template-columns:1fr auto;row-gap:10px}
+  .status{grid-row:2;grid-column:1/3;justify-content:space-between;font-size:11px}
+  .status .time{font-size:12px}
+  .status .frame{display:block;border:0;padding:0}
+  .group{gap:5px}
+  .group .icon{width:30px}
+  .playback button{padding:0 6px;min-width:29px}
+  .nav{gap:5px}
+  dialog{padding:18px}
+}
+@media(max-width:355px){
+  :root{--pad:10px}
+  .group{gap:0}
+  .brand{font-size:16px}
+  .nav{gap:4px}
+  #save span{display:none}
+  #guideBtn{width:26px}
+}
+@media(max-height:640px){
+  :root{--header:49px;--deck:117px;--pad:13px}
+  .phase,.editorFoot p,#detail{display:none}
+  .sectionSelect{margin-top:9px}
+  .group #play{width:34px;height:34px}
+  #track{height:53px}
+  .legend{gap:4px}
+}
+@media(max-height:640px) and (max-width:485px) and (min-height:508px){
+  :root{--deck:139px}
+}
+@media(max-height:507px){
+  :root{--header:42px;--deck:80px;--pad:9px}
+  .deck{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;padding:3px var(--pad) 7px}
+  .transport{display:flex;gap:6px;row-gap:0}
+  .status .frame{display:none}
+  .timeline{padding:0 5px 0 0}
+  .legend{gap:2px;line-height:9px;font-size:9px}
+  #track{height:33px}
+  #cursor{bottom:0}
+  .group #play{width:29px;height:29px}
+  .editorHead{padding:7px 16px}
+  .editorFoot{padding:7px 14px}
+  .sectionSelect{margin-top:3px}
+  .sectionSelect select{height:29px}
+  .couple{margin-top:5px}
+  .title h1{font-size:16px}
+  #mobileBar{max-width:35%}
+  #save,#editorBtn{height:28px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+ <defs>
+  <symbol id="i-help" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5.5 9h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m-13 3h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1m3.1 0h.1M8 15h8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2.8 20.5 6 17 9.2M20.5 6H8a5 5 0 0 0-5 5m4 10.2L3.5 18 7 14.8M3.5 18H16a5 5 0 0 0 5-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.7A1.3 1.3 0 0 1 8.44 3.6l12 7.3a1.27 1.27 0 0 1 0 2.2l-12 7.3A1.3 1.3 0 0 1 6.5 19.3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5.7a1 1 0 0 1 1.6-.8l8.4 6.3a1 1 0 0 1 0 1.6l-8.4 6.3a1 1 0 0 1-1.6-.8Z"/><rect x="17" y="5" width="2.3" height="14" rx="1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.4"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="10.5" cy="18" r="2.4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7.3M3 5v6h6"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><path d="M4 4h16v16H4zm5 0v5h6V4M8 20v-6h8v6"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="brand"><svg class="solid" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 26L9 2H16L7 26ZM10 26L19 2H26L17 26ZM20 26L29 2H36L27 26Z"/></svg>Motion Forge<small>Gesichtsstudio</small></div>
+ <nav class="nav" aria-label="Werkzeuge">
+  <div id="rate" class="mono"></div>
+  <button id="guideBtn" class="icon" aria-label="Bedienung und Tastenkürzel" title="Bedienung und Tastenkürzel (?)"><svg><use href="#i-help"/></svg></button>
+  <button id="editorBtn" aria-pressed="true" aria-label="Posenregler" title="Posenregler (E)"><svg><use href="#i-settings"/></svg><span>Regler</span></button>
+  <button id="save" aria-label="Aktuelle Pose als JSON speichern" title="Aktuelle Pose als JSON speichern" disabled><svg><use href="#i-save"/></svg><span>Pose<span class="text"> speichern</span></span></button>
+ </nav>
+</header>
+<main>
+ <section id="stage" aria-label="Dreidimensionale Gesichtsvorschau">
+  <canvas id="viewport" aria-label="Zum Drehen ziehen. Mit Mausrad oder zwei Fingern zoomen."></canvas>
+  <div id="error" hidden></div>
+  <div class="clipBar">
+   <h2 class="eyebrow">Animationen</h2>
+   <nav id="library" aria-label="Gesichtsanimation wählen"></nav>
+  </div>
+  <div class="glass chooser" id="mobileBar"><select id="mobileClip" aria-label="Gesichtsanimation wählen"></select><svg><use href="#i-chevron"/></svg></div>
+  <div class="camera" role="group" aria-label="Kameraansicht">
+   <div id="views" class="glass">
+    <button data-view="front" aria-pressed="true">Vorne</button>
+    <button data-view="angle" aria-pressed="false" title="Dreiviertelansicht">¾</button>
+    <button data-view="profile" aria-pressed="false">Profil</button>
+   </div>
+   <div id="cameraSelect" class="glass chooser">
+    <select id="mobileView" aria-label="Kameraansicht">
+     <option value="front">Vorne</option><option value="angle">¾</option><option value="profile">Profil</option>
+    </select><svg><use href="#i-chevron"/></svg>
+   </div>
+  </div>
+  <div id="detail" class="invert"><small id="clipMeta"></small><span id="takeName"></span></div>
+  <div id="loading" role="status">Die Figur wird aufgebaut …</div>
+ </section>
+ <aside aria-label="Gesichtsausdruck bearbeiten">
+  <div class="editorHead">
+   <div class="title"><h1>Pose anpassen</h1><button id="hide" class="icon" title="Regler schließen" aria-label="Regler schließen"><svg><use href="#i-close"/></svg></button></div>
+   <p class="phase"><i></i><span id="editMode"></span></p>
+   <div class="chooser sectionSelect">
+    <select id="region" aria-label="Gesichtsbereich"></select><svg><use href="#i-chevron"/></svg>
+   </div>
+   <label class="couple"><input id="paired" type="checkbox" checked>Links und rechts koppeln</label>
+  </div>
+  <div id="sliders"></div>
+  <div class="editorFoot">
+   <div class="resetrow">
+    <button id="original" title="Zur ursprünglichen Pose des Clips zurückkehren" disabled><svg><use href="#i-reset"/></svg>Original</button>
+    <button id="neutral" title="Alle Gesichtswerte und Kopfwinkel auf null setzen">Neutral</button>
+    <button id="recall" title="Die zuletzt bearbeitete Pose wieder aufrufen" disabled><svg><use href="#i-memory"/></svg>Letzte Pose</button>
+   </div>
+   <p id="editNote"></p>
+  </div>
+ </aside>
+ <section class="deck" aria-label="Wiedergabe und Animationskurven">
+  <div class="transport">
+   <div class="group" role="group" aria-label="Wiedergabe">
+    <button id="prev" class="icon" aria-label="Vorheriges Bild" title="Vorheriges Bild (←)"><svg class="solid" style="transform:rotate(180deg)"><use href="#i-step"/></svg></button>
+    <button id="play" aria-label="Abspielen" title="Abspielen (Leertaste)"><svg class="solid"><use href="#i-play"/></svg></button>
+    <button id="next" class="icon" aria-label="Nächstes Bild" title="Nächstes Bild (→)"><svg class="solid"><use href="#i-step"/></svg></button>
+    <button id="repeat" class="icon" aria-label="Wiederholen" aria-pressed="true" title="Wiederholen (R)"><svg><use href="#i-repeat"/></svg></button>
+   </div>
+   <div class="status">
+    <span class="time"><b id="elapsed">0,00</b> / <span id="duration"></span> s</span>
+    <span class="frame">Bild <b id="frame">0</b> / <span id="last"></span></span>
+   </div>
+   <div class="playback" role="group" aria-label="Abspielgeschwindigkeit">
+    <button data-speed="0.25" aria-pressed="false">0,25×</button>
+    <button data-speed="0.5" aria-pressed="false">0,5×</button>
+    <button data-speed="1" aria-pressed="true">1×</button>
+    <button data-speed="1.5" aria-pressed="false">1,5×</button>
+   </div>
+  </div>
+  <div class="timeline">
+   <div class="legend"><span style="--c:var(--cool)">Blinzeln</span><span style="--c:var(--blue)">Lächeln</span><span style="--c:var(--hot)">Kiefer</span></div>
+   <div id="track" title="Originalkurven · Für ein Einzelbild ziehen">
+    <canvas id="graph" aria-label="Verlauf von Lidschluss, Lächeln und Kieferöffnung im ursprünglichen Clip"></canvas>
+    <div id="cursor"></div>
+    <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Einzelbild auswählen">
+   </div>
+  </div>
+ </section>
+</main>
+<dialog id="guide">
+ <h2>Bedienung<button class="icon" id="close" aria-label="Hilfe schließen"><svg><use href="#i-close"/></svg></button></h2>
+ <dl>
+  <dt>Ziehen</dt><dd>Kamera drehen</dd>
+  <dt>Rad · zwei Finger</dt><dd>Zoomen</dd>
+  <dt>Leertaste</dt><dd>Abspielen oder pausieren</dd>
+  <dt>← / →</dt><dd>Einzelbilder durchgehen</dd>
+  <dt>Pos1 / Ende</dt><dd>Anfang oder Ende anzeigen</dd>
+  <dt>1–9</dt><dd>Animation wählen</dd>
+  <dt>E / R</dt><dd>Regler oder Wiederholung</dd>
+ </dl>
+ <p>Wähle einen Moment und ändere einen Regler. Die Wiedergabe pausiert. <b>Links</b> und <b>rechts</b> beziehen sich auf die Figur. Die Grafik zeigt die Originalkurven, für beide Augen und Mundwinkel jeweils den Mittelwert.</p>
+ <p>Mit <b>Neutral</b> beginnst du bei null. <b>Original</b> stellt das gewählte Bild des Clips wieder her. Beim Abspielen läuft der ursprüngliche Clip. <b>Letzte Pose</b> holt die letzte Änderung zurück, solange die Seite geöffnet ist.</p>
+ <p><b>Pose speichern</b> exportiert die aktuellen Gesichtswerte und drei Kopfwinkel als JSON. Trage für einen Animationsschlüssel zusätzlich die Zeit <b>t</b> in Sekunden ein.</p>
+</dialog>
+<script id="data" type="application/json">@@FACE_DATA@@</script>
+<script>@@FACE_VENDOR@@</script>
+<script>@@FACE_MODEL@@</script>
+<script>@@FACE_VIEW@@</script>
+<script>@@FACE_PLAYER@@</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{
+  "clips": [
+    {
+      "name": "AN_CarryCell",
+      "label": "Energiezelle transportieren",
+      "base": "walk",
+      "time_unit": "phase",
+      "style": {
+        "cycles": 4,
+        "tempo": 0.92,
+        "stride": 0.903,
+        "lean": 1.6
+      },
+      "loop": true,
+      "gaze": [
+        [0, 0, 1.59, 2.4, 0.24],
+        [0.14, 0.11, 1.51, 2.05, 0.44],
+        [0.25, 0.04, 1.15, 0.42, 0.67],
+        [0.42, 0.02, 1.23, 0.4, 0.79],
+        [0.54, 0.21, 1.53, 2.31, 0.83],
+        [0.67, 0.67, 1.5, 2.41, 0.7],
+        [0.84, 0.39, 1.47, 2.6, 0.5],
+        [1, 0, 1.59, 2.4, 0.24]
+      ],
+      "interaction": {
+        "model": "power_cell",
+        "geometry": {
+          "parts": [
+            {"kind": "grip", "id": "thin", "center": [0, 0, 0], "rotation": [0, 0, 7.5], "radius": 0.014, "length": 0.17},
+            {"kind": "disc", "center": [0.00953, -0.073, 0], "radius": 0.016, "length": 0.008, "color": "orange", "rotation": [0, 0, 7.5]},
+            {"kind": "disc", "center": [0.00953, -0.093, 0], "radius": 0.011, "length": 0.005, "color": "alloy"},
+            {"kind": "disc", "center": [0.00953, -0.096, 0], "radius": 0.006, "length": 0.002, "color": "ink"},
+            {"kind": "disc", "center": [-0.00953, 0.073, 0], "radius": 0.016, "length": 0.008, "color": "orange", "rotation": [0, 0, 7.5]},
+            {"kind": "disc", "center": [-0.00953, 0.093, 0], "radius": 0.011, "length": 0.005, "color": "alloy"},
+            {"kind": "disc", "center": [-0.00953, 0.096, 0], "radius": 0.006, "length": 0.002, "color": "ink"},
+            {"kind": "grip", "id": "wide", "center": [0.314, 0, 0], "rotation": [0, 0, -6], "radius": 0.02, "length": 0.17},
+            {"kind": "disc", "center": [0.30637, -0.073, 0], "radius": 0.022, "length": 0.008, "color": "orange", "rotation": [0, 0, -6]},
+            {"kind": "disc", "center": [0.30637, -0.093, 0], "radius": 0.011, "length": 0.005, "color": "alloy"},
+            {"kind": "disc", "center": [0.30637, -0.096, 0], "radius": 0.006, "length": 0.002, "color": "ink"},
+            {"kind": "disc", "center": [0.32163, 0.073, 0], "radius": 0.022, "length": 0.008, "color": "orange", "rotation": [0, 0, -6]},
+            {"kind": "disc", "center": [0.32163, 0.093, 0], "radius": 0.011, "length": 0.005, "color": "alloy"},
+            {"kind": "disc", "center": [0.32163, 0.096, 0], "radius": 0.006, "length": 0.002, "color": "ink"},
+            {"kind": "box", "center": [0.157, -0.085, 0], "size": [0.386, 0.021, 0.055], "color": "ink", "radius": 0.009, "bevel": 0.003},
+            {"kind": "box", "center": [0.157, -0.097, 0], "size": [0.222, 0.008, 0.042], "color": "alloy", "radius": 0.003, "bevel": 0.0015},
+            {"kind": "box", "center": [0.157, 0.085, 0], "size": [0.386, 0.021, 0.055], "color": "ink", "radius": 0.009, "bevel": 0.003},
+            {"kind": "box", "center": [0.157, 0.097, 0], "size": [0.222, 0.008, 0.042], "color": "alloy", "radius": 0.003, "bevel": 0.0015},
+            {"kind": "box", "center": [0.157, 0, 0.001], "size": [0.143, 0.184, 0.128], "color": "slate", "radius": 0.018, "bevel": 0.006},
+            {"kind": "box", "center": [0.157, 0, -0.013], "size": [0.151, 0.155, 0.095], "color": "ivory", "radius": 0.012, "bevel": 0.003},
+            {"kind": "box", "center": [0.157, 0, -0.066], "size": [0.105, 0.136, 0.024], "color": "ink", "radius": 0.012, "bevel": 0.004},
+            {"kind": "box", "center": [0.157, 0, -0.078], "size": [0.09, 0.12, 0.005], "color": "glass", "radius": 0.007, "bevel": 0.001},
+            {"kind": "box", "center": [0.157, 0.039, -0.081], "size": [0.072, 0.008, 0.002], "color": "light", "radius": 0.003, "bevel": 0.0006},
+            {"kind": "box", "center": [0.157, 0.02, -0.081], "size": [0.072, 0.008, 0.002], "color": "light", "radius": 0.003, "bevel": 0.0006},
+            {"kind": "box", "center": [0.157, 0.001, -0.081], "size": [0.072, 0.008, 0.002], "color": "light", "radius": 0.003, "bevel": 0.0006},
+            {"kind": "box", "center": [0.157, -0.018, -0.081], "size": [0.072, 0.008, 0.002], "color": "slate", "radius": 0.003, "bevel": 0.0006},
+            {"kind": "box", "center": [0.157, -0.037, -0.081], "size": [0.072, 0.008, 0.002], "color": "slate", "radius": 0.003, "bevel": 0.0006},
+            {"kind": "box", "center": [0.157, 0, 0.059], "size": [0.149, 0.161, 0.025], "color": "ink", "radius": 0.014, "bevel": 0.003},
+            {"kind": "box", "center": [0.157, 0, 0.069], "size": [0.137, 0.151, 0.018], "color": "orange", "radius": 0.011, "bevel": 0.002},
+            {"kind": "box", "center": [0.157, 0, 0.079], "size": [0.118, 0.13, 0.008], "color": "slate", "radius": 0.009, "bevel": 0.002},
+            {"kind": "box", "center": [0.157, -0.041, 0.083], "size": [0.09, 0.018, 0.006], "color": "ink", "radius": 0.008, "bevel": 0.0015},
+            {"kind": "box", "center": [0.127, -0.041, 0.087], "size": [0.011, 0.007, 0.002], "color": "light", "radius": 0.002, "bevel": 0.0005},
+            {"kind": "box", "center": [0.142, -0.041, 0.087], "size": [0.011, 0.007, 0.002], "color": "light", "radius": 0.002, "bevel": 0.0005},
+            {"kind": "box", "center": [0.157, -0.041, 0.087], "size": [0.011, 0.007, 0.002], "color": "light", "radius": 0.002, "bevel": 0.0005},
+            {"kind": "box", "center": [0.172, -0.041, 0.087], "size": [0.011, 0.007, 0.002], "color": "light", "radius": 0.002, "bevel": 0.0005},
+            {"kind": "box", "center": [0.187, -0.041, 0.087], "size": [0.011, 0.007, 0.002], "color": "glass", "radius": 0.002, "bevel": 0.0005},
+            {"kind": "disc", "center": [0.157, 0.013, 0.085], "radius": 0.048, "length": 0.008, "color": "ink", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.157, 0.013, 0.089], "radius": 0.043, "length": 0.008, "color": "alloy", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.157, 0.013, 0.093], "radius": 0.039, "length": 0.008, "color": "glass", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.157, 0.013, 0.097], "radius": 0.027, "length": 0.008, "color": "light", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.157, 0.013, 0.101], "radius": 0.022, "length": 0.008, "color": "ink", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.157, 0.013, 0.105], "radius": 0.009, "length": 0.005, "color": "orange", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.109, -0.054, 0.084], "radius": 0.0042, "length": 0.005, "color": "alloy", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.109, 0.054, 0.084], "radius": 0.0042, "length": 0.005, "color": "alloy", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.205, -0.054, 0.084], "radius": 0.0042, "length": 0.005, "color": "alloy", "rotation": [0, 90, 0]},
+            {"kind": "disc", "center": [0.205, 0.054, 0.084], "radius": 0.0042, "length": 0.005, "color": "alloy", "rotation": [0, 90, 0]},
+            {"kind": "box", "center": [0.081, 0, -0.013], "size": [0.004, 0.117, 0.059], "color": "ink", "radius": 0.0014, "bevel": 0.0008},
+            {"kind": "box", "center": [0.078, 0.042, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.078, 0.021, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.078, 0.0, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.078, -0.021, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.078, -0.042, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.233, 0, -0.013], "size": [0.004, 0.117, 0.059], "color": "ink", "radius": 0.0014, "bevel": 0.0008},
+            {"kind": "box", "center": [0.236, 0.042, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.236, 0.021, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.236, 0.0, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.236, -0.021, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008},
+            {"kind": "box", "center": [0.236, -0.042, -0.013], "size": [0.003, 0.014, 0.049], "color": "slate", "radius": 0.001, "bevel": 0.0008}
+          ]
+        },
+        "pivot": [0.157, 0, 0],
+        "position": [
+          [0, 0, 1.115, 0.402],
+          [0.18, -0.008, 1.108, 0.397],
+          [0.32, 0.006, 1.182, 0.427],
+          [0.44, 0.009, 1.207, 0.442],
+          [0.58, 0.001, 1.198, 0.431],
+          [0.78, -0.01, 1.118, 0.405],
+          [1, 0, 1.115, 0.402]
+        ],
+        "rotation": [
+          [0, 0, 7, 0],
+          [0.19, -3, 8, 2],
+          [0.39, 4, -7, -2],
+          [0.53, 7, -5, -1.3],
+          [0.81, -2, 7, 1.5],
+          [1, 0, 7, 0]
+        ],
+        "contacts": [
+          {
+            "side": "right",
+            "socket": "thin"
+          },
+          {
+            "side": "left",
+            "socket": "wide"
+          }
+        ],
+        "carry": {
+          "bone": "UpperChest",
+          "translation": [0.5, 0.68, 0.44],
+          "rotation": 0.27,
+          "lag_ms": 68
+        }
+      }
+    }
+  ]
+}

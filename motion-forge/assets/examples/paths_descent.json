@@ -1,0 +1,12 @@
+{
+  "clips": [{
+    "name": "AN_AutoDown",
+    "label": "Abstieg mit automatischer Trittwahl",
+    "terrain": {"boxes": [
+      {"center": [0, 0.51, 0.00], "size": [1.25, 1.52]},
+      {"center": [0, 0.34, 0.95], "size": [1.25, 0.38]},
+      {"center": [0, 0.17, 1.33], "size": [1.25, 0.38]}
+    ]},
+    "steps": [{"to": [0, 2.83]}]
+  }]
+}

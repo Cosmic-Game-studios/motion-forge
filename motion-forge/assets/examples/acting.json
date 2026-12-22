@@ -1,0 +1,49 @@
+{
+  "clips": [
+    {
+      "name": "AN_Listen", "label": "Zuhören und lächeln", "duration": 5.2, "loop": true,
+      "poses": [
+        {"t":0,"head":[0,0,0],"curves":{"jawOpen":0.042,"browInnerUp":0.055}},
+        {"t":0.53,"head":[-3,1.3,1.5],"curves":{"jawOpen":0.083,"browInnerUp":0.16,"browOuterUpRight":0.18}},
+        {"t":1.02,"head":[-9,-1.7,3.8],"curves":{"jawOpen":0.115,"browInnerUp":0.32,"browOuterUpRight":0.39,"eyeWide":0.115}},
+        {"t":1.57,"head":[-7.5,0.2,4.2],"curves":{"jawOpen":0.056,"mouthSmileRight":0.29,"mouthSmileLeft":0.13,"browOuterUpRight":0.19,"cheekSquintRight":0.19}},
+        {"t":2.09,"head":[-4.9,6.2,2.4],"curves":{"mouthSmileRight":0.63,"mouthSmileLeft":0.53,"cheekSquint":0.37,"eyeSquint":0.22,"mouthDimpleLeft":0.19}},
+        {"t":2.44,"head":[-3.1,-2.4,1.26],"curves":{"jawOpen":0.20,"mouthSmileRight":0.87,"mouthSmileLeft":0.83,"cheekSquint":0.6,"eyeSquint":0.31,"mouthUpperUp":0.25,"browOuterUpLeft":0.12}},
+        {"t":3.08,"head":[-3.8,0.65,0.94],"curves":{"jawOpen":0.14,"mouthSmileRight":0.74,"mouthSmileLeft":0.71,"cheekSquint":0.53,"eyeSquint":0.20,"mouthUpperUp":0.15}},
+        {"t":3.91,"head":[1.9,0.15,-1.27],"curves":{"mouthSmileRight":0.32,"mouthSmileLeft":0.41,"mouthDimpleLeft":0.22,"cheekSquint":0.27}},
+        {"t":5.2,"head":[0,0,0],"curves":{"jawOpen":0.042,"browInnerUp":0.055}}
+      ],
+      "blinks":[[0.48,0.189,1],[1.889,0.211,1],[3.58,0.177,1]],
+      "gaze":[[0.34,-0.41,0.09],[0.83,-0.17,0.025],[1.26,-0.13,-0.055],[1.93,-0.06,0.18],[2.43,-0.18,-0.01],[3.52,0.25,0.068],[4.18,-0.034,0.012],[4.76,0,0]]
+    },
+    {
+      "name":"AN_Alert", "label":"Aufhorchen", "duration":3.8, "loop":true,
+      "poses":[
+        {"t":0,"head":[0,2.5,0],"curves":{"mouthClose":0.02,"browDown":0.09}},
+        {"t":0.39,"head":[-1,3.7,0.6],"curves":{"eyeSquint":0.19,"browDown":0.21}},
+        {"t":0.61,"head":[5,-3.6,-1.1],"curves":{"eyeWide":0.74,"browInnerUp":0.81,"browOuterUp":0.7,"jawOpen":0.38,"mouthFunnel":0.22}},
+        {"t":0.92,"head":[18,-2.8,-3.6],"curves":{"eyeWide":0.52,"browInnerUp":0.63,"browOuterUp":0.47,"jawOpen":0.32,"mouthFunnel":0.11}},
+        {"t":1.58,"head":[17.3,1.8,-4.5],"curves":{"browDownRight":0.55,"browOuterUpLeft":0.46,"eyeSquintRight":0.19,"mouthPress":0.36,"mouthLeft":0.19}},
+        {"t":2.18,"head":[13,4.82,-2.5],"curves":{"browDown":0.46,"eyeSquint":0.3,"mouthPress":0.34,"noseSneerRight":0.17,"mouthFrownRight":0.155}},
+        {"t":2.9,"head":[-2.78,1.9,1.2],"curves":{"eyeSquint":0.045,"browDown":0.16,"jawOpen":0.13}},
+        {"t":3.8,"head":[0,2.5,0],"curves":{"mouthClose":0.02,"browDown":0.09}}
+      ],
+      "gaze":[[0.37,0.79,0.23],[0.79,0.26,0.03],[1.22,0.24,-0.13],[1.8,0.31,0.02],[2.32,-0.28,-0.09],[2.85,0,0]],
+      "blinks":[[1.33,0.142,0.91],[2.384,0.19,1]]
+    },
+    {
+      "name":"AN_Speak", "label":"Mundformen im Dialog", "duration":3.6, "loop":true,
+      "poses":[
+        {"t":0,"head":[0,0,0],"curves":{"mouthSmile":0.123}},
+        {"t":0.54,"head":[-3.26,-3.2,1.56],"curves":{"mouthSmile":0.21,"browInnerUp":0.25,"browOuterUpRight":0.32}},
+        {"t":1.22,"head":[-2.2,3.8,1.3],"curves":{"mouthSmileLeft":0.16,"eyeSquint":0.19,"cheekSquintLeft":0.17}},
+        {"t":1.87,"head":[1.2,-2.54,-2.17],"curves":{"browOuterUp":0.34,"eyeWide":0.17,"mouthSmileLeft":0.21}},
+        {"t":2.4,"head":[2.47,3.17,-2.64],"curves":{"browInnerUp":0.18,"browOuterUp":0.06,"mouthSmile":0.1}},
+        {"t":2.93,"head":[1.84,0.21,-1.3],"curves":{"mouthSmileLeft":0.45,"mouthSmileRight":0.38,"eyeSquint":0.22,"cheekSquint":0.3}},
+        {"t":3.6,"head":[0,0,0],"curves":{"mouthSmile":0.123}}
+      ],
+      "visemes":[[0,"rest"],[0.22,"MBP"],[0.39,"AH",0.76],[0.49,"L"],[0.68,"OH"],[0.82,"TDN"],[0.97,"EE"],[1.12,"SZ"],[1.22,"TDN"],[1.43,"rest"],[1.62,"FV"],[1.79,"EE"],[1.9,"L"],[2.05,"EH"],[2.21,"TDN"],[2.32,"TDN"],[2.44,"AH"],[2.59,"TDN"],[2.71,"KG",0.6],[2.89,"rest"],[3.6,"rest"]],
+      "blinks":[[1.266,0.185,1],[2.875,0.17,1]],"gaze":[[0.13,-0.16,0.14],[0.48,0,0.04],[1.36,0.14,0.01],[1.91,-0.04,0.031],[2.78,0,0]]
+    }
+  ]
+}

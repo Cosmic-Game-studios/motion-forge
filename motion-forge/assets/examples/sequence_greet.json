@@ -1,0 +1,13 @@
+{
+  "sequences": [
+    {
+      "name": "AN_GreetAndRun",
+      "label": "Abbremsen, grüßen und weiterlaufen",
+      "segments": [
+        {"clip": "AN_Run", "repeat": 2},
+        {"clip": "AN_Greet", "phase": 0, "join": {"steps": 6}},
+        {"clip": "AN_Run", "repeat": 2}
+      ]
+    }
+  ]
+}
